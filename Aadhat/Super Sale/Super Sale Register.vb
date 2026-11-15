@@ -224,28 +224,45 @@ Public Class Super_Sale_Register
         retrive()
     End Sub
     Private Sub printRecord()
-        Dim count As Integer = 0
-        Dim cmd As New SQLite.SQLiteCommand
-        Dim sql As String = ""
-        Dim con As SQLite.SQLiteConnection = clsFun.GetConnection
+        Dim AllRecord As Integer = dg1.Rows.Cast(Of DataGridViewRow)().Count(Function(row) Not row.IsNewRow)
+        Dim maxRowCount As Decimal = Math.Ceiling(AllRecord / 100D)
+        Dim FastQuery As String = String.Empty
+        Dim sQL As String = String.Empty
+        Dim LastCount As Integer = 0
+        pnlWait.Visible = True
+        Dim TotalRecord As Integer = 0
+        Dim LastRecord As Integer = 0
         ClsFunPrimary.ExecNonQuery("Delete from printing")
-        For Each row As DataGridViewRow In dg1.Rows
-            With row
-                sql = sql & "insert into Printing(D1,D2,M1,M2, P1, P2,P3, P4, P5, P6,P7,P8,P9,P10,P11,P12,P13,T1,T2,T3,T4,T5) values('" & txtFromDate.Text & "','" & txtToDate.Text & "'," & _
-                    "'" & .Cells(1).Value & "','" & .Cells(2).Value & "','" & .Cells(3).Value & "','" & .Cells(4).Value & "','" & .Cells(5).Value & "'," & _
-                    "'" & .Cells(6).Value & "','" & .Cells(7).Value & "','" & .Cells(8).Value & "','" & .Cells(9).Value & "'," & _
-                    "'" & .Cells(10).Value & "','" & .Cells(11).Value & "','" & .Cells(12).Value & "','" & .Cells(13).Value & "','" & .Cells(14).Value & "','" & .Cells(15).Value & "','" & txtTotNug.Text & "','" & txtTotweight.Text & "'," & _
-                    "'" & txtTotBasic.Text & "','" & txtTotCharge.Text & "','" & TxtGrandTotal.Text & "');"
-            End With
+        For i As Integer = 0 To CInt(maxRowCount) - 1
+            Application.DoEvents()
+            FastQuery = String.Empty : TotalRecord = (AllRecord - LastRecord)
+            For LastCount = 0 To CInt(If(i = CInt(maxRowCount) - 1, TotalRecord - 1, 99))
+                Dim row As DataGridViewRow = dg1.Rows(LastRecord)
+                Dim values As New List(Of String) From {txtFromDate.Text, txttoDate.Text}
+                For cellIndex As Integer = 1 To 15
+                    values.Add(If(row.Cells(cellIndex).Value Is Nothing, String.Empty, row.Cells(cellIndex).Value.ToString()))
+                Next
+                values.Add(txtTotNug.Text)
+                values.Add(txtTotweight.Text)
+                values.Add(txtTotBasic.Text)
+                values.Add(txtTotCharge.Text)
+                values.Add(TxtGrandTotal.Text)
+                For valueIndex As Integer = 0 To values.Count - 1
+                    values(valueIndex) = values(valueIndex).Replace("'", "''")
+                Next
+                FastQuery &= If(FastQuery <> String.Empty, " UNION ALL SELECT ", " SELECT ") & "'" & String.Join("','", values.ToArray()) & "'"
+                LastRecord += 1
+            Next
+            Try
+                If FastQuery = String.Empty Then Exit Sub
+                sQL = "insert into Printing(D1,D2,M1,M2,P1,P2,P3,P4,P5,P6,P7,P8,P9,P10,P11,P12,P13,T1,T2,T3,T4,T5) " & FastQuery
+                ClsFunPrimary.ExecNonQuery(sQL)
+            Catch ex As Exception
+                MsgBox(ex.Message)
+                ClsFunPrimary.CloseConnection()
+            End Try
         Next
-        Try
-            cmd = New SQLite.SQLiteCommand(sql, ClsFunPrimary.GetConnection())
-            If cmd.ExecuteNonQuery() > 0 Then count = +1
-            'clsFun.ExecNonQuery("COMMIT;")
-        Catch ex As Exception
-            MsgBox(ex.Message)
-            ClsFunPrimary.CloseConnection()
-        End Try
+        pnlWait.Visible = False
     End Sub
 
     Private Sub dg1_CellDoubleClick(sender As Object, e As DataGridViewCellEventArgs) Handles dg1.CellDoubleClick

@@ -1,6 +1,8 @@
 Imports System.IO
 
 Public Class Auto_Scrip_Register
+    Private WithEvents searchTimer As New Windows.Forms.Timer With {.Interval = 140}
+    Private pendingSearchKind As String = String.Empty
     Dim strSDate As String : Dim strEDate As String
     Dim dDate As DateTime : Dim mskstartDate As String
     Dim mskenddate As String
@@ -131,12 +133,7 @@ Public Class Auto_Scrip_Register
         lblRecordCount.Text = "Record Count : " & dg1.RowCount
     End Sub
     Private Sub txtCustomerSearch_KeyUp(sender As Object, e As KeyEventArgs) Handles txtCustomerSearch.KeyUp
-        If txtCustomerSearch.Text.Trim() <> "" Then
-            retrive("And SallerName Like '" & txtCustomerSearch.Text.Trim() & "%'")
-        End If
-        If txtCustomerSearch.Text.Trim() = "" Then
-            retrive()
-        End If
+        QueueRegisterSearch("customer")
     End Sub
     Private Sub retrive(Optional ByVal condtion As String = "")
         Dim dt As New DataTable
@@ -145,8 +142,8 @@ Public Class Auto_Scrip_Register
         dg1.Rows.Clear()
         Try
             If dt.Rows.Count > 0 Then
+                dg1.Rows.Add(dt.Rows.Count)
                 For i = 0 To dt.Rows.Count - 1
-                    dg1.Rows.Add()
                     With dg1.Rows(i)
                         .Cells(1).readonly = True : .Cells(2).readonly = True
                         .Cells(3).readonly = True : .Cells(4).readonly = True
@@ -228,13 +225,44 @@ Public Class Auto_Scrip_Register
             retrive2(id, " And upper(Vouchers.accountname) Like upper('" & txtCustomerSearch.Text.Trim() & "%')")
         End If
     End Sub
+    Private Sub QueueRegisterSearch(ByVal searchKind As String)
+        pendingSearchKind = searchKind
+        searchTimer.Stop()
+        searchTimer.Start()
+    End Sub
+
+    Private Sub searchTimer_Tick(sender As Object, e As EventArgs) Handles searchTimer.Tick
+        searchTimer.Stop()
+        Select Case pendingSearchKind
+            Case "customer"
+                If txtCustomerSearch.Text.Trim() <> String.Empty Then
+                    retrive("And SallerName Like '" & txtCustomerSearch.Text.Trim().Replace("'", "''") & "%'")
+                Else
+                    retrive()
+                End If
+            Case "nugs"
+                If txtNugs.Text.Trim() <> String.Empty Then
+                    retrive("And Nug Like '" & txtNugs.Text.Trim().Replace("'", "''") & "%'")
+                Else
+                    retrive()
+                End If
+            Case "weight"
+                If txtWeight.Text.Trim() <> String.Empty Then
+                    retrive("And Kg Like '" & txtWeight.Text.Trim().Replace("'", "''") & "%'")
+                Else
+                    retrive()
+                End If
+            Case "charges"
+                If txtCharges.Text.Trim() <> String.Empty Then
+                    retrive("And TotalCharges Like '" & txtCharges.Text.Trim().Replace("'", "''") & "%'")
+                Else
+                    retrive()
+                End If
+        End Select
+    End Sub
+
     Private Sub txtNugs_KeyUp(sender As Object, e As KeyEventArgs) Handles txtNugs.KeyUp
-        If txtNugs.Text.Trim() <> "" Then
-            retrive("And Nug Like '" & txtNugs.Text.Trim() & "%'")
-        End If
-        If txtNugs.Text.Trim() = "" Then
-            retrive()
-        End If
+        QueueRegisterSearch("nugs")
     End Sub
 
     'Private Sub txtItemSearch_KeyUp(sender As Object, e As KeyEventArgs) Handles txtItemSearch.KeyUp
@@ -255,12 +283,7 @@ Public Class Auto_Scrip_Register
     End Sub
 
     Private Sub txtWeight_KeyUp(sender As Object, e As KeyEventArgs) Handles txtWeight.KeyUp
-        If txtWeight.Text.Trim() <> "" Then
-            retrive("And Kg Like '" & txtWeight.Text.Trim() & "%'")
-        End If
-        If txtWeight.Text.Trim() = "" Then
-            retrive()
-        End If
+        QueueRegisterSearch("weight")
     End Sub
 
     Private Sub txtWeight_TextChanged(sender As Object, e As EventArgs) Handles txtWeight.TextChanged
@@ -268,12 +291,7 @@ Public Class Auto_Scrip_Register
     End Sub
 
     Private Sub txtCharges_KeyUp(sender As Object, e As KeyEventArgs) Handles txtCharges.KeyUp
-        If txtCharges.Text.Trim() <> "" Then
-            retrive("And TotalCharges Like '" & txtCharges.Text.Trim() & "%'")
-        End If
-        If txtCharges.Text.Trim() = "" Then
-            retrive()
-        End If
+        QueueRegisterSearch("charges")
     End Sub
 
     Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click

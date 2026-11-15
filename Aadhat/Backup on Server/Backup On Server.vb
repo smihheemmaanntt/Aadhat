@@ -61,8 +61,8 @@ Public Class Backup_On_Server
     Private Sub Backup_On_Server_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
         If isClosingForBackup Then Exit Sub
         isClosingForBackup = True
-        ' Closing this screen must not start any backup. Backups are started only
-        ' by the user's explicit backup buttons.
+        ' Refresh the local BackupGoogle archive before the application exits.
+        ZipBackup()
         Application.Exit()
     End Sub
 
@@ -342,8 +342,8 @@ Public Class Backup_On_Server
         End If
         Dim sourceDirectory As String = IO.Path.GetDirectoryName(GlobalData.ConnectionPath).Split(Path.DirectorySeparatorChar).Last() & "\Data.db"
         sourceDirectory = Application.StartupPath & "\Data\" & sourceDirectory.Replace("\Data.db", "")
-        Dim zipFilePath As String = IO.Path.GetDirectoryName(GlobalData.ConnectionPath).Split(Path.DirectorySeparatorChar).Last() & ""
-        zipFilePath = Application.StartupPath & "\BackupGoogle\" & zipFilePath & ".zip"
+        Dim databaseFolderName As String = IO.Path.GetDirectoryName(GlobalData.ConnectionPath).Split(Path.DirectorySeparatorChar).Last()
+        Dim zipFilePath As String = Path.Combine(Application.StartupPath, "BackupGoogle\" & databaseFolderName & ".zip")
         lblMsg.Visible = True
         lblMsg.Text = "Creating Zip...Please Wait"
         Try
@@ -420,6 +420,15 @@ Public Class Backup_On_Server
             ' attached or removed since Backup_On_Server was displayed.
             Dim chosenDrive As DriveInfo = SelectExternalDrive(New List(Of DriveInfo)(), True)
             If chosenDrive Is Nothing Then Return
+
+            ' Always create the latest server data archive before copying to
+            ' removable storage. RunExternalBackup is reached only on success.
+            ZipBackup()
+            If Not lastZipBackupSucceeded Then
+                MessageBox.Show("The latest server backup could not be created. " & lblMsg.Text, "External Backup", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                Return
+            End If
+
             RunExternalBackup(True, chosenDrive)
         Catch ex As Exception
             MessageBox.Show("The external backup failed: " & ex.Message, "External Backup", MessageBoxButtons.OK, MessageBoxIcon.Warning)

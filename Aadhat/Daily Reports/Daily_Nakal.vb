@@ -283,11 +283,11 @@ Public Class Daily_Nakal
             '                             CDate(txttoDate.Text).ToString("yyyy-MM-dd") & "' " & Primary & _
             '                             " GROUP BY SallerID ORDER BY SallerName"
             Dim sqlCharges As String = _
-                "SELECT V.SallerName AS AccountName, SUM(T2.SallerAmt) AS ChargesAmt " & _
-                "FROM Transaction2 T2 " & _
-                "INNER JOIN Vouchers V ON V.ID = T2.VoucherID " & _
+                "SELECT V.SallerName AS AccountName, SUM(V.TotalAmount) AS ChargesAmt " & _
+                "FROM Vouchers V " & _
                 "WHERE V.EntryDate BETWEEN '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "' " & _
                 "AND '" & CDate(txttoDate.Text).ToString("yyyy-MM-dd") & "' " & _
+                "AND V.TransType = 'Super Sale' " & _
                 Primary & " " & _
                 "GROUP BY V.SallerName, V.SallerID " & _
                 "ORDER BY V.SallerName"
@@ -420,6 +420,38 @@ Public Class Daily_Nakal
             Dim totalRowIndex As Integer = dg1.Rows.Count - 1
             dg1.Rows(totalRowIndex).DefaultCellStyle.Font = New Font(dg1.Font, FontStyle.Bold)
             dg1.Rows(totalRowIndex).DefaultCellStyle.BackColor = Color.LightYellow
+
+            ' Match the original Daily Nakal balancing calculation:
+            ' left side = supplier total + customer expenses; right side = account totals.
+            Dim totalExpenses As Double = 0
+            If dtExp.Rows.Count > 0 AndAlso Not IsDBNull(dtExp.Rows(0)("TotalExp")) Then
+                totalExpenses = Val(dtExp.Rows(0)("TotalExp"))
+            End If
+            Dim totalLeft As Double = totalChargesAmt + totalExpenses
+            Dim difference As Double = totalAccountAmt - totalLeft
+            Dim grandTotal As Double = Math.Max(totalAccountAmt, totalLeft)
+
+            dg1.Rows.Add()
+            Dim differenceRow As Integer = dg1.Rows.Count - 1
+            dg1.Rows(differenceRow).DefaultCellStyle.Font = New Font(dg1.Font, FontStyle.Bold)
+            If difference > 0 Then
+                dg1.Rows(differenceRow).Cells(1).Value = "Difference"
+                dg1.Rows(differenceRow).Cells(2).Value = Format(difference, "0.00")
+                dg1.Rows(differenceRow).DefaultCellStyle.BackColor = Color.LightGreen
+            ElseIf difference < 0 Then
+                dg1.Rows(differenceRow).Cells(3).Value = "Difference"
+                dg1.Rows(differenceRow).Cells(4).Value = Format(Math.Abs(difference), "0.00")
+                dg1.Rows(differenceRow).DefaultCellStyle.BackColor = Color.LightCoral
+            End If
+
+            dg1.Rows.Add()
+            Dim grandTotalRow As Integer = dg1.Rows.Count - 1
+            dg1.Rows(grandTotalRow).Cells(1).Value = "Grand Total"
+            dg1.Rows(grandTotalRow).Cells(2).Value = Format(grandTotal, "0.00")
+            dg1.Rows(grandTotalRow).Cells(3).Value = "Grand Total"
+            dg1.Rows(grandTotalRow).Cells(4).Value = Format(grandTotal, "0.00")
+            dg1.Rows(grandTotalRow).DefaultCellStyle.Font = New Font(dg1.Font, FontStyle.Bold)
+            dg1.Rows(grandTotalRow).DefaultCellStyle.BackColor = Color.LightCyan
 
             '' ============================
             '' Difference Display

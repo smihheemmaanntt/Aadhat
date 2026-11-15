@@ -1542,7 +1542,7 @@ Public Class Print_Bills
                             .Cells(85).Value = SingleCrate
                             .Cells(91).Value = clsFun.ExecScalarInt("Select RowID From Transaction2 Where EntryDate = '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "' and AccountID='" & Val(dt.Rows(i)("AccountID").ToString()) & "' Group by AccountID,EntryDate Order by RowID")
                             .Cells(39).Value = Val(clsFun.ExecScalarStr("Select sum(Amount) as tot from Ledger where Dc='C' and accountID=" & Val(dt.Rows(i)("AccountID")).ToString() & " and EntryDate = '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "'"))
-                            dt2 = clsFun.ExecDataTable("Select  ('Last Receipt Rs. : '|| Vouchers.TotalAmount || ' On : '|| strftime('%d-%m-%Y', vouchers.Entrydate)) as lastReceipt,AccountID,TransType FROM Vouchers where TransType='Receipt' and Accountid=" & dt.Rows(i)(1) & " ORDER BY Vouchers.Entrydate DESC limit 3 ;")
+                            dt2 = clsFun.ExecDataTable("Select  ('Last Receipt Rs. : '|| Vouchers.BasicAmount || ' On : '|| strftime('%d-%m-%Y', vouchers.Entrydate)) as lastReceipt,AccountID,TransType FROM Vouchers where TransType='Receipt' and Accountid=" & dt.Rows(i)(1) & " ORDER BY Vouchers.Entrydate DESC limit 3 ;")
                             ' dt2 = clsFun.ExecDataTable("Select Top 2 'Last Receipt Rs. : ' + cstr(Vouchers.TotalAmount) + ' On : '+Cstr(Vouchers.Entrydate) as lastpayment,AccountID,TransType FROM Vouchers where TransType='Receipt' and Accountid=" & dt.Rows(i)(1) & " ORDER BY Vouchers.Entrydate DESC;")
                             For j = 0 To dt2.Rows.Count - 1
                                 .Cells(36).Value = .Cells(36).Value & dt2.Rows(j)("lastReceipt").ToString() & vbCrLf
@@ -1609,7 +1609,7 @@ Public Class Print_Bills
                             .Cells(84).Value = CQty : .Cells(86).Value = SingleCrate
                             .Cells(92).Value = clsFun.ExecScalarInt("Select RowID From Transaction2 Where EntryDate = '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "' and AccountID='" & Val(dt.Rows(i)("AccountID").ToString()) & "' Group by AccountID,EntryDate Order by RowID")
                             .Cells(79).Value = Val(clsFun.ExecScalarStr("Select sum(Amount) as tot from Ledger where Dc='C' and accountID=" & Val(dt.Rows(i)("AccountID")).ToString() & " and EntryDate = '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "'"))
-                            dt2 = clsFun.ExecDataTable("Select  ('Last Receipt Rs. : '|| Vouchers.TotalAmount || ' On : '|| strftime('%d-%m-%Y', vouchers.Entrydate)) as lastReceipt,AccountID,TransType FROM Vouchers where TransType='Receipt' and Accountid=" & dt.Rows(i)(1) & " ORDER BY Vouchers.Entrydate DESC limit 3 ;")
+                            dt2 = clsFun.ExecDataTable("Select  ('Last Receipt Rs. : '|| Vouchers.BasicAmount || ' On : '|| strftime('%d-%m-%Y', vouchers.Entrydate)) as lastReceipt,AccountID,TransType FROM Vouchers where TransType='Receipt' and Accountid=" & dt.Rows(i)(1) & " ORDER BY Vouchers.Entrydate DESC limit 3 ;")
                             For j = 0 To dt2.Rows.Count - 1
                                 .Cells(76).Value = .Cells(76).Value & dt2.Rows(j)("lastReceipt").ToString() & vbCrLf
                             Next
@@ -1682,7 +1682,7 @@ Public Class Print_Bills
                         .Cells(82).Value = CQty
                         .Cells(85).Value = SingleCrate
                         .Cells(39).Value = Val(clsFun.ExecScalarStr("Select sum(Amount) as tot from Ledger where Dc='C' and accountID=" & Val(dt.Rows(i)("AccountID")).ToString() & " and EntryDate = '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "'"))
-                        dt2 = clsFun.ExecDataTable("Select  ('Last Receipt Rs. : '|| Vouchers.TotalAmount || ' On : '|| strftime('%d-%m-%Y', vouchers.Entrydate)) as lastReceipt,AccountID,TransType FROM Vouchers where TransType='Receipt' and Accountid=" & dt.Rows(i)(1) & " ORDER BY Vouchers.Entrydate DESC limit 3 ;")
+                        dt2 = clsFun.ExecDataTable("Select  ('Last Receipt Rs. : '|| Vouchers.BasicAmount || ' On : '|| strftime('%d-%m-%Y', vouchers.Entrydate)) as lastReceipt,AccountID,TransType FROM Vouchers where TransType='Receipt' and Accountid=" & dt.Rows(i)(1) & " ORDER BY Vouchers.Entrydate DESC limit 3 ;")
                         ' dt2 = clsFun.ExecDataTable("Select Top 2 'Last Receipt Rs. : ' + cstr(Vouchers.TotalAmount) + ' On : '+Cstr(Vouchers.Entrydate) as lastpayment,AccountID,TransType FROM Vouchers where TransType='Receipt' and Accountid=" & dt.Rows(i)(1) & " ORDER BY Vouchers.Entrydate DESC;")
                         For j = 0 To dt2.Rows.Count - 1
                             .Cells(36).Value = .Cells(36).Value & dt2.Rows(j)("lastReceipt").ToString() & vbCrLf
@@ -1876,10 +1876,7 @@ Public Class Print_Bills
                                 .Cells(36).Value = .Cells(36).Value & dt2.Rows(j)("lastReceipt").ToString() & vbCrLf
                             Next
                             dt2.Dispose()
-
-
                             '''''''''''''''''''''''''''''''''''''''''''''''''''
-
                             For j = 0 To dt1.Rows.Count - 1
                                 Application.DoEvents()
                                 .Cells(1).Value = Format(dt1.Rows(j)("EntryDate"), "dd-MM-yyyy")
@@ -1943,7 +1940,7 @@ Public Class Print_Bills
                             .Cells(86).Value = SingleCrate
                             .Cells(92).Value = clsFun.ExecScalarInt("Select RowID From Transaction2 Where EntryDate = '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "' and AccountID='" & Val(dt.Rows(i)("AccountID").ToString()) & "' Group by AccountID,EntryDate Order by RowID")
                             .Cells(79).Value = Val(clsFun.ExecScalarStr("Select sum(Amount) as tot from Ledger where Dc='C' and accountID=" & Val(dt.Rows(i)("AccountID")).ToString() & " and EntryDate = '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "'"))
-                            dt2 = clsFun.ExecDataTable("Select  ('Last Receipt Rs. : '|| Vouchers.TotalAmount || ' On : '|| strftime('%d-%m-%Y', vouchers.Entrydate)) as lastReceipt,AccountID,TransType FROM Vouchers where TransType='Receipt' and Accountid=" & dt.Rows(i)(1) & " ORDER BY Vouchers.Entrydate DESC limit 3 ;")
+                            dt2 = clsFun.ExecDataTable("Select  ('Last Receipt Rs. : '|| Vouchers.BasicAmount || ' On : '|| strftime('%d-%m-%Y', vouchers.Entrydate)) as lastReceipt,AccountID,TransType FROM Vouchers where TransType='Receipt' and Accountid=" & dt.Rows(i)(1) & " ORDER BY Vouchers.Entrydate DESC limit 3 ;")
                             For j = 0 To dt2.Rows.Count - 1
                                 .Cells(76).Value = .Cells(76).Value & dt2.Rows(j)("lastReceipt").ToString() & vbCrLf
                             Next

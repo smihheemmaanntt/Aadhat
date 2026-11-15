@@ -4,6 +4,7 @@ Imports CrystalDecisions.CrystalReports.Engine
 Imports CrystalDecisions.Shared
 
 Public Class Report_Viewer
+    Private Const ViewerBottomBorderHeight As Integer = 6
     Dim data As String = String.Empty
     Public RptName As String
     Public reportName As String
@@ -20,8 +21,18 @@ Public Class Report_Viewer
         Dim crConnectionInfo As New ConnectionInfo
         Dim CrTables As Tables
         Try
-            If Not File.Exists(Application.StartupPath & reportName) Then MsgBox("Report : " & reportName & " Not Exists.... Please Contact to Service Provider...", MsgBoxStyle.Critical, "Not Found...") : Me.Close() : Exit Sub
-            Rpt.Load(Application.StartupPath & reportName)
+            If reportName Is Nothing OrElse reportName.Trim() = String.Empty Then
+                Throw New ArgumentException("Report name is empty.")
+            End If
+
+            Dim reportPath As String = Path.Combine(Application.StartupPath, reportName.TrimStart("\"c, "/"c))
+            If Not File.Exists(reportPath) Then
+                MsgBox("Report : " & reportPath & " Not Exists.... Please Contact to Service Provider...", MsgBoxStyle.Critical, "Not Found...")
+                Me.Close()
+                Exit Sub
+            End If
+
+            Rpt.Load(reportPath)
             'Rpt.GetDefaultProperty()
             ' Rpt.PrintOptions.PaperOrientation = PaperOrientation.DefaultPaperOrientation
             CrTables = Rpt.Database.Tables
@@ -33,6 +44,12 @@ Public Class Report_Viewer
 
             'Report1.PrintToPrinter(1, False, 1, 1)
             Dim dsCustomers As DataSet = GetData()
+            If dsCustomers Is Nothing OrElse Not dsCustomers.Tables.Contains("Printing") Then
+                Throw New InvalidOperationException("Printing data was not returned for this report.")
+            End If
+            If dsCustomers.Tables("Printing").Rows.Count = 0 Then
+                Throw New InvalidOperationException("There is no data to preview for this report.")
+            End If
             Rpt.SetDataSource(dsCustomers.Tables("Printing"))
             Rpt.SetParameterValue("CompName", compname)
             Rpt.SetParameterValue("Mob1", Mob1)
@@ -44,7 +61,11 @@ Public Class Report_Viewer
             Rpt.SetParameterValue("CityHindi", CityHindi)
             Rpt.SetParameterValue("StateHindi", StateHindi)
             Rpt.SetParameterValue("HindiCompanyName", compnameHindi)
+            ' Do not call ReportDocument.Refresh here: Crystal prompts for any
+            ' report-specific parameters the application does not supply.
             CrystalReportViewer1.ReportSource = Rpt
+            CrystalReportViewer1.ShowFirstPage()
+            CrystalReportViewer1.Refresh()
             ' Rpt.PrintToPrinter(1, False, 1, 1)
             CrTables.Dispose() ': Rpt.Close()
         Catch ex As Exception
@@ -52,8 +73,9 @@ Public Class Report_Viewer
                 If MsgBox("Crystal Reports Not Install... Do you Want to Download?") = vbYes Then
                     Process.Start("https://softmanagementindia.in/release/Support.msi")
                 End If
+            Else
+                MsgBox("Report preview could not be loaded." & vbCrLf & ex.Message, MsgBoxStyle.Critical, "Report Preview")
             End If
-            '  MsgBox(ex.Message)
         End Try
     End Sub
     Sub PrintDirect(ByRef reportName As String)
@@ -365,10 +387,42 @@ Public Class Report_Viewer
     End Sub
 
     Private Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
+        CrystalReportViewer1.ShowFirstPage()
         CrystalReportViewer1.Refresh()
     End Sub
 
     Private Sub GenericResponsiveFormScaler_Load(ByVal sender As Object, ByVal e As EventArgs) Handles MyBase.Load
         GenericResponsiveFormScaler.Bind(Me)
+        ApplyViewerLayout()
+    End Sub
+
+    Private Sub ApplyViewerLayout()
+        ' Keep the viewer inside the four decorative border strips and below
+        ' the header, regardless of the MDI client size or display scaling.
+        If CrystalReportViewer1 Is Nothing OrElse Panel1 Is Nothing Then Return
+        Dim leftEdge As Integer = Panel3.Width + Panel12.Width
+        Dim topEdge As Integer = Panel1.Bottom
+        Dim rightEdge As Integer = Panel4.Width + Panel11.Width
+        Dim bottomEdge As Integer = Panel2.Height + ViewerBottomBorderHeight
+        Dim viewerWidth As Integer = Math.Max(100, ClientSize.Width - leftEdge - rightEdge)
+        Dim viewerHeight As Integer = Math.Max(100, ClientSize.Height - topEdge - bottomEdge)
+
+        If CrystalReportViewer1.Left <> leftEdge OrElse CrystalReportViewer1.Top <> topEdge OrElse
+           CrystalReportViewer1.Width <> viewerWidth OrElse CrystalReportViewer1.Height <> viewerHeight Then
+            CrystalReportViewer1.SetBounds(leftEdge, topEdge, viewerWidth, viewerHeight)
+        End If
+        Panel3.SetBounds(0, topEdge, Panel3.Width, viewerHeight)
+        Panel12.SetBounds(Panel3.Right, topEdge, Panel12.Width, viewerHeight)
+        Panel11.SetBounds(ClientSize.Width - rightEdge, topEdge, Panel11.Width, viewerHeight)
+        Panel4.SetBounds(ClientSize.Width - Panel4.Width, topEdge, Panel4.Width, viewerHeight)
+        ' Do not leave this strip docked: the scaler and WinForms docking both
+        ' treat it as a bottom-filling control during MDI resize.
+        Panel10.Dock = DockStyle.None
+        Panel10.SetBounds(leftEdge, topEdge + viewerHeight, viewerWidth, ViewerBottomBorderHeight)
+        Panel2.SetBounds(0, ClientSize.Height - Panel2.Height, ClientSize.Width, Panel2.Height)
+    End Sub
+
+    Private Sub Report_Viewer_Resize(sender As Object, e As EventArgs) Handles MyBase.Resize
+        ApplyViewerLayout()
     End Sub
 End Class

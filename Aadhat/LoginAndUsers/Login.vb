@@ -49,10 +49,11 @@ Public Class Login
     End Sub
 
     Private Sub Login_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
-        ' The overlay is resized after Load.  Set focus on the next UI turn so
-        ' the MDI/layout repaint cannot take it away from the user selector.
+        ' License checks start only when the user clicks Login. Keep the
+        ' company login visible and focused until that action.
         BeginInvoke(New MethodInvoker(AddressOf FocusUserName))
     End Sub
+
 
     Private Sub FocusUserName()
         If IsDisposed OrElse Not Visible OrElse Not CbUserName.Visible OrElse Not CbUserName.Enabled Then Return
@@ -113,6 +114,40 @@ Public Class Login
     End Sub
     Private Sub BtnLogin_Click(sender As Object, e As EventArgs) Handles BtnLogin.Click
 
+        ' ---------------- LICENSE / TRIAL CHECK ----------------
+        ' Run this only on an explicit Login click, before database updates or
+        ' credential validation. A released seat opens activation over Login.
+        Dim coreAccessPath As String = Path.Combine(Application.StartupPath, "coreaccess.smx")
+        Dim hasCoreAccess As Boolean = File.Exists(coreAccessPath)
+
+        If hasCoreAccess Then
+            If Not AccentStorageHelper.IsLicenseUsable() Then
+                If AccentStorageHelper.LastLicenseError = "released" OrElse
+                   AccentStorageHelper.LastLicenseError = "not_authorized" Then
+                    ShowApplyLicense()
+                    Exit Sub
+                End If
+                If AccentStorageHelper.LastLicenseError = "blocked" Then
+                    MsgBox("Licence is blocked.Please contact your service provider...", vbCritical, "Access Denied")
+                    Exit Sub
+                End If
+                If AccentStorageHelper.LastLicenseError = "expired" Then
+                    MsgBox("License expired. please contact your service provider", vbCritical, "Access Denied")
+                Else
+                    MsgBox("Invalid Licence.please contact your service provider", vbCritical, "Access Denied")
+                End If
+
+                ShowApplyLicense()
+                Exit Sub
+            End If
+        Else
+            Dim isExpired As Boolean = AccentStorageHelper.CheckLicence()
+            If isExpired = True Then
+                ShowApplyLicense()
+                Exit Sub
+            End If
+        End If
+
         UpdateDatabase()
 
         ' ---------------- USER AUTH ----------------
@@ -146,33 +181,6 @@ Public Class Login
                     MsgBox("This company is available as read-only archive on hybrid server.", vbInformation, "Hybrid Mode")
                     Exit Sub
             End Select
-        End If
-
-        ' ---------------- LICENSE / TRIAL CHECK ----------------
-        Dim coreAccessPath As String = Path.Combine(Application.StartupPath, "coreaccess.smx")
-        Dim hasCoreAccess As Boolean = File.Exists(coreAccessPath)
-
-        If hasCoreAccess Then
-            If Not AccentStorageHelper.IsLicenseUsable() Then
-                If AccentStorageHelper.LastLicenseError = "blocked" Then
-                    MsgBox("Licence is blocked.Please contact your service provider...", vbCritical, "Access Denied")
-                    Exit Sub
-                End If
-                If AccentStorageHelper.LastLicenseError = "expired" Then
-                    MsgBox("License expired. please contact your service provider", vbCritical, "Access Denied")
-                Else
-                    MsgBox("Invalid Licence.please contact your service provider", vbCritical, "Access Denied")
-                End If
-
-                ShowApplyLicense()
-                Exit Sub
-            End If
-        Else
-            Dim isExpired As Boolean = AccentStorageHelper.CheckLicence()
-            If isExpired = True Then
-                ShowApplyLicense()
-                Exit Sub
-            End If
         End If
 
         ' ---------------- LOGIN SUCCESS ----------------

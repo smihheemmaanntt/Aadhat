@@ -337,6 +337,13 @@ Public Class MainScreenForm
     Private Sub MainScreenForm_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
         If isHandlingApplicationClose Then Return
         isHandlingApplicationClose = True
+        'During Application.Exit, do not create/show Backup_On_Server while
+        'WinForms is walking its open-form collection. Still make the local
+        'backup, then let the existing shutdown continue.
+        If e.CloseReason = CloseReason.ApplicationExitCall Then
+            BackUp()
+            Return
+        End If
         If ClsCommon.IsInternetConnect() Then
             Me.Hide()
             Backup_On_Server.Show()
@@ -356,9 +363,11 @@ Public Class MainScreenForm
         End If
         Dim sourceDirectory As String = IO.Path.GetDirectoryName(GlobalData.ConnectionPath).Split(Path.DirectorySeparatorChar).Last() & "\Data.db"
         sourceDirectory = Application.StartupPath & "\Data\" & sourceDirectory.Replace("\Data.db", "")
-        Dim zipFilePath As String = IO.Path.GetDirectoryName(GlobalData.ConnectionPath).Split(Path.DirectorySeparatorChar).Last() & ""
-        zipFilePath = Application.StartupPath & "\BackUp\" & zipFilePath & "(" & clsFun.GetServerDate().Replace("-", "") & ").zip"
+        Dim companyName As String = IO.Path.GetDirectoryName(GlobalData.ConnectionPath).Split(Path.DirectorySeparatorChar).Last()
+        Dim companyBackupFolder As String = Path.Combine(Path.Combine(Application.StartupPath, "BackUp"), companyName)
+        Dim zipFilePath As String = Path.Combine(companyBackupFolder, companyName & "(" & clsFun.GetServerDate().Replace("-", "") & ").zip")
         Try
+            If Not Directory.Exists(companyBackupFolder) Then Directory.CreateDirectory(companyBackupFolder)
             Using zipFile As ZipFile = New ZipFile()
                 zipFile.AddDirectory(sourceDirectory) ' Add the entire folder and its contents.
                 zipFile.Save(zipFilePath)
@@ -1050,7 +1059,6 @@ Public Class MainScreenForm
         ApplyLicenseKey.MdiParent = Me
         ApplyLicenseKey.PrepareGridOverlay()
         ApplyLicenseKey.Show()
-        ApplyLicenseKey.StartPosition = FormStartPosition.CenterParent
         If Not ApplyLicenseKey Is Nothing Then ApplyLicenseKey.BringToFront()
     End Sub
 
@@ -1974,7 +1982,6 @@ Public Class MainScreenForm
         ApplyLicenseKey.MdiParent = Me
         ApplyLicenseKey.PrepareGridOverlay()
         ApplyLicenseKey.Show()
-        ApplyLicenseKey.StartPosition = FormStartPosition.CenterParent
         If Not ApplyLicenseKey Is Nothing Then ApplyLicenseKey.BringToFront()
     End Sub
 

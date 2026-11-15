@@ -199,7 +199,7 @@ Public Class Speed_Sale_Register
         'Call the database here and execute your SQL statement
         Dim recordsCount As Integer = clsFun.ExecScalarInt("Select Count(*) FROM Transaction2 WHERE transtype = 'Speed Sale' and EntryDate Between '" & CDate(Me.txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' " & condtion & "  " & condtion1 & "  " & condtion2 & pageCondition)
         TotalPages = Math.Ceiling(recordsCount / RowCount)
-        dt = clsFun.ExecDataTable("Select * FROM Transaction2 WHERE transtype = 'Speed Sale' and EntryDate Between '" & CDate(Me.txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' " & condtion & "  " & condtion1 & "  " & condtion2 & pageCondition & " LIMIT " + RowCount.ToString() + " OFFSET " + Offset.ToString())
+        dt = clsFun.ExecDataTable("Select * FROM Transaction2 WHERE transtype = 'Speed Sale' and EntryDate Between '" & CDate(Me.txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' " & condtion & "  " & condtion1 & "  " & condtion2 & pageCondition & " Order By VoucherID Asc LIMIT " + RowCount.ToString() + " OFFSET " + Offset.ToString())
         lblTotalRecord.Text = "Total Pages : " & TotalPages : lblTotalRecord.Visible = True
         lblPageNumber.Text = "Page No. : " & (Offset / RowCount) + 1 : lblPageNumber.Visible = True
         totNugs = Format(clsFun.ExecScalarDec("Select ifnull(Sum(Nug),0) FROM Transaction2 WHERE transtype = 'Speed Sale' and EntryDate Between '" & CDate(Me.txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' " & condtion & "  " & condtion1 & "  " & condtion2 & pageCondition), "0.00") : lbltotNug.Visible = True
@@ -265,7 +265,7 @@ Public Class Speed_Sale_Register
         Dim pageCondition As String = ManualPageCondition()
         Dim recordsCount As Integer = clsFun.ExecScalarInt("Select Count(*) FROM Transaction2 WHERE transtype='Speed Sale' and EntryDate Between '" & CDate(Me.txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' " & condtion & "  " & condtion1 & "  " & condtion2 & pageCondition)
         TotalPages = Math.Ceiling(recordsCount / RowCount)
-        dt = clsFun.ExecDataTable("Select Voucherid,EntryDate,ItemName,AccountName,Nug,Weight,Rate,Per,Amount,Charges,RoundOff,TotalAmount,CrateQty,AccountID,ItemID,ifnull(ManualPageNo,1) as ManualPageNo FROM Transaction2 WHERE transtype = 'Speed Sale' and EntryDate Between '" & CDate(Me.txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' " & condtion & "  " & condtion1 & "  " & condtion2 & pageCondition)
+        dt = clsFun.ExecDataTable("Select Voucherid,EntryDate,ItemName,AccountName,Nug,Weight,Rate,Per,Amount,Charges,RoundOff,TotalAmount,CrateQty,AccountID,ItemID,ifnull(ManualPageNo,1) as ManualPageNo FROM Transaction2 WHERE transtype = 'Speed Sale' and EntryDate Between '" & CDate(Me.txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' " & condtion & "  " & condtion1 & "  " & condtion2 & pageCondition & " Order By VoucherID Asc")
         Try
             If dt.Rows.Count > 0 Then
                 dg1.Rows.Clear()
@@ -383,7 +383,7 @@ Public Class Speed_Sale_Register
         Dim cmd As New SQLite.SQLiteCommand
         Dim sql As String = ""
         ClsFunPrimary.ExecNonQuery("Delete from printing")
-        dt = clsFun.ExecDataTable("Select * FROM Transaction2 WHERE transtype = 'Speed Sale' and EntryDate Between '" & CDate(Me.txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' " & SearchText & ManualPageCondition())
+        dt = clsFun.ExecDataTable("Select * FROM Transaction2 WHERE transtype = 'Speed Sale' and EntryDate Between '" & CDate(Me.txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' " & SearchText & ManualPageCondition() & " Order By VoucherID Asc")
         If dt.Rows.Count = 0 Then MsgBox("No record found for selected manual page.", vbInformation, "AADHAT") : Exit Sub
         ProgressBar1.Maximum = dt.Rows.Count - 1
         ProgressBar1.Visible = True

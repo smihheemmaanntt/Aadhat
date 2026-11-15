@@ -46,6 +46,9 @@ Friend Class ShowCompanies
 
     Private Sub ShowCompanies_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
         'clsFun.changeCompany()
+        'Application.Exit already owns the shutdown pass. Calling it again
+        'while WinForms is enumerating open forms mutates that collection.
+        If e.CloseReason = CloseReason.ApplicationExitCall Then Return
         Application.Exit()
     End Sub
     Private Sub ShowCompanies_KeyDown(sender As Object, e As KeyEventArgs) Handles Me.KeyDown

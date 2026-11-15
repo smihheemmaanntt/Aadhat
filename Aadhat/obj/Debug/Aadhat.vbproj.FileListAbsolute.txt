@@ -954,3 +954,4 @@ D:\xampp82\htdocs\Aadhat_offical\Aadhat\Aadhat\obj\Debug\Aadhat.WhatsApp_API.res
 D:\xampp82\htdocs\Aadhat_offical\Aadhat\Aadhat\obj\Debug\Aadhat.vbproj.GenerateResource.cache
 D:\xampp82\htdocs\Aadhat_offical\Aadhat\Aadhat\obj\Debug\Aadhat.Trial_Balance_Movement.resources
 D:\xampp82\htdocs\Aadhat_offical\Aadhat\Aadhat\obj\Debug\Aadhat.CloudBackupConfiguration.resources
+D:\xampp82\htdocs\Aadhat_offical\Aadhat\Aadhat\obj\Debug\Aadhat.vbprojResolveAssemblyReference.cache

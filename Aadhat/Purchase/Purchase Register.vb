@@ -135,7 +135,7 @@ Public Class Purchase_Register
     Private Sub retrive(Optional ByVal condtion As String = "")
         dg1.Rows.Clear()
         Dim dt As New DataTable
-        dt = clsFun.ExecDataTable("Select * FROM Vouchers WHERE EntryDate Between '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' and Transtype='Purchase' " & condtion & " order by EntryDate,BillNo")
+        dt = clsFun.ExecDataTable("Select * FROM Vouchers WHERE EntryDate Between '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txttoDate.Text).ToString("yyyy-MM-dd") & "' and Transtype='Purchase' " & condtion & " order by Cast(BillNo as integer),EntryDate")
         Dim dvData As DataView = New DataView(dt)
         Try
             If dt.Rows.Count > 0 Then
@@ -183,6 +183,86 @@ Public Class Purchase_Register
         retrive()
     End Sub
 
+    Public Sub RefreshPurchaseRow(ByVal purchaseId As Integer)
+        If Not IsDate(txtFromDate.Text) OrElse Not IsDate(txttoDate.Text) Then Exit Sub
+
+        Dim dt As DataTable = clsFun.ExecDataTable("Select * From Vouchers Where ID=" & purchaseId & " And TransType='Purchase'")
+        Dim newRecord As DataRow = Nothing
+        If dt IsNot Nothing AndAlso dt.Rows.Count > 0 Then newRecord = dt.Rows(0)
+
+        Dim existingIndex As Integer = -1
+        For i As Integer = 0 To dg1.Rows.Count - 1
+            If Val(dg1.Rows(i).Cells(0).Value) = purchaseId Then
+                existingIndex = i
+                Exit For
+            End If
+        Next
+        Dim oldRow As DataGridViewRow = If(existingIndex >= 0, dg1.Rows(existingIndex), Nothing)
+
+        Dim shouldBeVisible As Boolean = False
+        If newRecord IsNot Nothing Then
+            Dim entryDate As Date = CDate(newRecord("EntryDate"))
+            shouldBeVisible = entryDate.Date >= CDate(txtFromDate.Text).Date AndAlso entryDate.Date <= CDate(txttoDate.Text).Date
+            If txtAccountName.Text.Trim() <> "" Then shouldBeVisible = shouldBeVisible AndAlso newRecord("SallerName").ToString().IndexOf(txtAccountName.Text.Trim(), StringComparison.OrdinalIgnoreCase) >= 0
+            If txtVechileSearch.Text.Trim() <> "" Then shouldBeVisible = shouldBeVisible AndAlso newRecord("VehicleNo").ToString().IndexOf(txtVechileSearch.Text.Trim(), StringComparison.OrdinalIgnoreCase) >= 0
+            If txttype.Text.Trim() <> "" Then shouldBeVisible = shouldBeVisible AndAlso newRecord("PurchaseType").ToString().IndexOf(txttype.Text.Trim(), StringComparison.OrdinalIgnoreCase) >= 0
+        End If
+
+        UpdateRegisterTotals(oldRow, If(shouldBeVisible, newRecord, Nothing))
+        If oldRow IsNot Nothing Then dg1.Rows.RemoveAt(existingIndex)
+        If shouldBeVisible Then
+            Dim insertAt As Integer = dg1.Rows.Count
+            Dim newBillNo As Integer = Val(newRecord("BillNo").ToString())
+            Dim newDate As Date = CDate(newRecord("EntryDate"))
+            For i As Integer = 0 To dg1.Rows.Count - 1
+                Dim currentBillNo As Integer = Val(dg1.Rows(i).Cells(2).Value)
+                Dim currentDate As Date = CDate(dg1.Rows(i).Cells(1).Value)
+                If currentBillNo > newBillNo OrElse (currentBillNo = newBillNo AndAlso currentDate > newDate) Then
+                    insertAt = i
+                    Exit For
+                End If
+            Next
+            dg1.Rows.Insert(insertAt, 1)
+            UpdateRegisterRow(dg1.Rows(insertAt), newRecord)
+        End If
+        If dt IsNot Nothing Then dt.Dispose()
+    End Sub
+
+    Private Sub UpdateRegisterRow(ByVal target As DataGridViewRow, ByVal record As DataRow)
+        target.Cells(0).Value = record("ID").ToString()
+        target.Cells(1).Value = Format(CDate(record("EntryDate")), "dd-MM-yyyy")
+        target.Cells(2).Value = record("BillNo").ToString()
+        target.Cells(3).Value = record("VehicleNo").ToString()
+        target.Cells(4).Value = record("PurchaseType").ToString()
+        target.Cells(5).Value = record("SallerName").ToString()
+        target.Cells(6).Value = Format(Val(record("Nug").ToString()), "0.00")
+        target.Cells(7).Value = Format(Val(record("Kg").ToString()), "0.00")
+        target.Cells(8).Value = Format(Val(record("BasicAmount").ToString()), "0.00")
+        target.Cells(9).Value = Format(Val(record("DiscountAmount").ToString()), "0.00")
+        target.Cells(11).Value = Format(Val(record("TotalAmount").ToString()), "0.00")
+        target.Cells(10).Value = Format(Val(target.Cells(11).Value) - Val(target.Cells(8).Value) - Val(target.Cells(9).Value), "0.00")
+    End Sub
+
+    Private Sub UpdateRegisterTotals(ByVal oldRow As DataGridViewRow, ByVal newRecord As DataRow)
+        Dim oldNug As Decimal = If(oldRow Is Nothing, 0D, CDec(Val(oldRow.Cells(6).Value)))
+        Dim oldWeight As Decimal = If(oldRow Is Nothing, 0D, CDec(Val(oldRow.Cells(7).Value)))
+        Dim oldBasic As Decimal = If(oldRow Is Nothing, 0D, CDec(Val(oldRow.Cells(8).Value)))
+        Dim oldCharges As Decimal = If(oldRow Is Nothing, 0D, CDec(Val(oldRow.Cells(9).Value)))
+        Dim oldRoundOff As Decimal = If(oldRow Is Nothing, 0D, CDec(Val(oldRow.Cells(10).Value)))
+        Dim oldTotal As Decimal = If(oldRow Is Nothing, 0D, CDec(Val(oldRow.Cells(11).Value)))
+        Dim newNug As Decimal = If(newRecord Is Nothing, 0D, CDec(Val(newRecord("Nug").ToString())))
+        Dim newWeight As Decimal = If(newRecord Is Nothing, 0D, CDec(Val(newRecord("Kg").ToString())))
+        Dim newBasic As Decimal = If(newRecord Is Nothing, 0D, CDec(Val(newRecord("BasicAmount").ToString())))
+        Dim newCharges As Decimal = If(newRecord Is Nothing, 0D, CDec(Val(newRecord("DiscountAmount").ToString())))
+        Dim newTotal As Decimal = If(newRecord Is Nothing, 0D, CDec(Val(newRecord("TotalAmount").ToString())))
+        Dim newRoundOff As Decimal = newTotal - newBasic - newCharges
+        txtTotNug.Text = Format(Val(txtTotNug.Text) - oldNug + newNug, "0.00")
+        txtTotweight.Text = Format(Val(txtTotweight.Text) - oldWeight + newWeight, "0.00")
+        txtTotBasic.Text = Format(Val(txtTotBasic.Text) - oldBasic + newBasic, "0.00")
+        txtTotCharge.Text = Format(Val(txtTotCharge.Text) - oldCharges + newCharges, "0.00")
+        txtRoundOff.Text = Format(Val(txtRoundOff.Text) - oldRoundOff + newRoundOff, "0.00")
+        TxtGrandTotal.Text = Format(Val(TxtGrandTotal.Text) - oldTotal + newTotal, "0.00")
+    End Sub
     Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
         Me.Close()
     End Sub

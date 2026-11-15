@@ -7,6 +7,8 @@ Imports System.Text
 Imports System.Collections.Generic
 
 Public Class Standard_Sale
+    Private WithEvents lookupSearchTimer As New Timer With {.Interval = 140}
+    Private pendingLookupKind As String = String.Empty
     Dim vno As Integer : Dim VchId As Integer
     Dim sql As String = String.Empty
     Dim count As Integer = 0
@@ -498,13 +500,14 @@ Public Class Standard_Sale
         End If
         If e.KeyCode = Keys.Back Then txtAccount.Focus()
     End Sub
-    Private Sub AccountRowColumns()
+    Private Sub AccountRowColumns(Optional ByVal loadRows As Boolean = True)
+        If DgAccountSearch.ColumnCount > 0 Then Return
         DgAccountSearch.ColumnCount = 3
         DgAccountSearch.Columns(0).Name = "ID" : DgAccountSearch.Columns(0).Visible = False
         DgAccountSearch.Columns(1).Name = "Account Name" : DgAccountSearch.Columns(1).Width = 320
         DgAccountSearch.Columns(2).Name = "City" : DgAccountSearch.Columns(2).Width = 160
         DgAccountSearch.BringToFront() : DgAccountSearch.Visible = True
-        retriveAccounts()
+        If loadRows Then retriveAccounts()
     End Sub
 
     Private Sub txtAccount_GotFocus(sender As Object, e As EventArgs) Handles txtAccount.GotFocus
@@ -514,32 +517,64 @@ Public Class Standard_Sale
     End Sub
 
     Private Sub txtAccount_KeyPress(sender As Object, e As KeyPressEventArgs) Handles txtAccount.KeyPress, txtItem.KeyPress, txtCharges.KeyPress, txtLot.KeyPress
-        If txtAccount.Focused = True Then AccountRowColumns()
-        If txtItem.Focused = True Then dgItemSearch.Visible = True
+        If txtAccount.Focused Then
+            If DgAccountSearch.ColumnCount = 0 Then AccountRowColumns(False)
+            DgAccountSearch.Visible = True
+        End If
+        If txtItem.Focused Then
+            If dgItemSearch.ColumnCount = 0 Then ItemRowColumns(False)
+            dgItemSearch.Visible = True
+        End If
         If e.KeyChar = "'"c Then
             e.Handled = True
         End If
     End Sub
 
     Private Sub txtAccount_KeyUp(sender As Object, e As KeyEventArgs) Handles txtAccount.KeyUp
-        If DgAccountSearch.RowCount = 0 Then Exit Sub
-        If txtAccount.Text.Trim() <> "" Then
-            retriveAccounts(" And upper(accountname) Like upper('" & txtAccount.Text.Trim() & "%')")
-        End If
         If e.KeyCode = Keys.Escape Then
             If DgAccountSearch.Visible = True Then DgAccountSearch.Visible = False
+            lookupSearchTimer.Stop()
             Exit Sub
         End If
+        If DgAccountSearch.ColumnCount = 0 Then AccountRowColumns(False)
+        QueueLookupSearch("account")
+    End Sub
+
+    Private Sub QueueLookupSearch(ByVal lookupKind As String)
+        pendingLookupKind = lookupKind
+        lookupSearchTimer.Stop()
+        lookupSearchTimer.Start()
+    End Sub
+
+    Private Sub lookupSearchTimer_Tick(sender As Object, e As EventArgs) Handles lookupSearchTimer.Tick
+        lookupSearchTimer.Stop()
+        Select Case pendingLookupKind
+            Case "account"
+                Dim term As String = txtAccount.Text.Trim().Replace("'", "''")
+                If term = String.Empty Then
+                    retriveAccounts()
+                Else
+                    retriveAccounts(" And upper(accountname) Like upper('" & term & "%')")
+                End If
+            Case "item"
+                Dim term As String = txtItem.Text.Trim().Replace("'", "''")
+                If term = String.Empty Then
+                    retriveItems()
+                Else
+                    retriveItems(" Where upper(ItemName) Like upper('" & term & "%')")
+                End If
+        End Select
     End Sub
 
     Private Sub retriveAccounts(Optional ByVal condtion As String = "")
         Dim dt As New DataTable
         dt = clsFun.ExecDataTable("Select * from Account_AcGrp where (Groupid in(11,16)  or UnderGroupID in (11,16))" & condtion & " order by AccountName Limit 20")
         Try
+            DgAccountSearch.SuspendLayout()
+            DgAccountSearch.Rows.Clear()
             If dt.Rows.Count > 0 Then
-                DgAccountSearch.Rows.Clear()
+                DgAccountSearch.Rows.Add(dt.Rows.Count)
                 For i = 0 To dt.Rows.Count - 1
-                    DgAccountSearch.Rows.Add()
                     With DgAccountSearch.Rows(i)
                         .Cells(0).Value = dt.Rows(i)("ID").ToString()
                         .Cells(1).Value = dt.Rows(i)("AccountName").ToString()
@@ -548,8 +583,10 @@ Public Class Standard_Sale
                     ' Dg1.Rows.Add()
                 Next
             End If
+            DgAccountSearch.ResumeLayout()
             dt.Dispose()
         Catch ex As Exception
+            If DgAccountSearch.IsHandleCreated Then DgAccountSearch.ResumeLayout()
             MsgBox(ex.Message, vbOKOnly + vbInformation, "Aadhat")
         End Try
     End Sub
@@ -1499,7 +1536,7 @@ Public Class Standard_Sale
 
     Private Sub txtLotNo_GotFocus(sender As Object, e As EventArgs) Handles txtLot.GotFocus
         dgLot.Visible = True
-        If dgItemSearch.ColumnCount = 0 Then ItemRowColumns()
+        If dgItemSearch.ColumnCount = 0 Then ItemRowColumns(False)
         If dgItemSearch.Rows.Count = 0 Then retriveItems()
         If dgItemSearch.SelectedRows.Count = 0 Then dgItemSearch.Visible = True : txtItem.Focus() : Exit Sub
         txtItemID.Text = Val(dgItemSearch.SelectedRows(0).Cells(0).Value)
@@ -1517,20 +1554,20 @@ Public Class Standard_Sale
 
     Private Sub txtItem_GotFocus(sender As Object, e As EventArgs) Handles txtItem.GotFocus
         dgLot.Visible = False
-        If DgAccountSearch.ColumnCount = 0 Then AccountRowColumns()
+        If DgAccountSearch.ColumnCount = 0 Then AccountRowColumns(False)
         If DgAccountSearch.RowCount = 0 Then retriveAccounts()
-        If dgItemSearch.ColumnCount = 0 Then ItemRowColumns()
-        If dgItemSearch.RowCount = 0 Then retriveAccounts()
-        If txtItem.Text.Trim() <> "" Then
-            retriveItems(" Where upper(ItemName) Like upper('" & txtItem.Text.Trim() & "%')")
-        Else
-            retriveItems()
+        If dgItemSearch.ColumnCount = 0 Then ItemRowColumns(False)
+        If txtItem.Text.Trim() <> String.Empty Then
+            QueueLookupSearch("item")
         End If
-        retriveAccounts(" And upper(accountname) Like upper('" & txtAccount.Text.Trim() & "%')")
-        txtAccountID.Text = Val(DgAccountSearch.SelectedRows(0).Cells(0).Value)
-        txtAccount.Text = DgAccountSearch.SelectedRows(0).Cells(1).Value
-        DgAccountSearch.Visible = False : AcBal()
-        If dgItemSearch.SelectedRows.Count = 0 Then dgItemSearch.Visible = True
+        retriveAccounts(" And upper(accountname) Like upper('" & txtAccount.Text.Trim().Replace("'", "''") & "%')")
+        If DgAccountSearch.SelectedRows.Count > 0 Then
+            txtAccountID.Text = Val(DgAccountSearch.SelectedRows(0).Cells(0).Value)
+            txtAccount.Text = DgAccountSearch.SelectedRows(0).Cells(1).Value
+            AcBal()
+        End If
+        DgAccountSearch.Visible = False
+        dgItemSearch.Visible = True
         txtItem.SelectionStart = 0 : txtItem.SelectionLength = Len(txtItem.Text)
     End Sub
     Private Sub txtItem_KeyPress(sender As Object, e As KeyPressEventArgs) Handles txtItem.KeyPress
@@ -1543,32 +1580,35 @@ Public Class Standard_Sale
         If txtLot.TabStop = True Then txtLot.Focus() Else txtNug.Focus()
         Dim CutStop As String = String.Empty
     End Sub
-    Private Sub ItemRowColumns()
+    Private Sub ItemRowColumns(Optional ByVal loadRows As Boolean = True)
+        If dgItemSearch.ColumnCount > 0 Then Return
         dgItemSearch.ColumnCount = 3
         dgItemSearch.Columns(0).Name = "ID" : dgItemSearch.Columns(0).Visible = False
         dgItemSearch.Columns(1).Name = "Item Name" : dgItemSearch.Columns(1).Width = 186
         dgItemSearch.Columns(2).Name = "OtherName" : dgItemSearch.Columns(2).Width = 186
-        retriveItems()
+        If loadRows Then retriveItems()
     End Sub
 
     Private Sub txtItem_KeyUp(sender As Object, e As KeyEventArgs) Handles txtItem.KeyUp
-        ItemRowColumns()
-        dgItemSearch.Visible = True
-        If txtItem.Text.Trim() <> "" Then
-            dgItemSearch.Visible = True
-            retriveItems(" Where upper(ItemName) Like upper('" & txtItem.Text.Trim() & "%')")
+        If e.KeyCode = Keys.Escape Then
+            lookupSearchTimer.Stop()
+            dgItemSearch.Visible = False
+            Exit Sub
         End If
-        If e.KeyCode = Keys.Escape Then dgItemSearch.Visible = False
+        If dgItemSearch.ColumnCount = 0 Then ItemRowColumns(False)
+        dgItemSearch.Visible = True
+        QueueLookupSearch("item")
     End Sub
     Private Sub retriveItems(Optional ByVal condtion As String = "")
         Dim dt As New DataTable
 
         dt = clsFun.ExecDataTable("Select * from Items " & condtion & " order by ItemName Limit 10")
         Try
+            dgItemSearch.SuspendLayout()
+            dgItemSearch.Rows.Clear()
             If dt.Rows.Count > 0 Then
-                dgItemSearch.Rows.Clear()
+                dgItemSearch.Rows.Add(dt.Rows.Count)
                 For i = 0 To dt.Rows.Count - 1
-                    dgItemSearch.Rows.Add()
                     With dgItemSearch.Rows(i)
                         .Cells(0).Value = dt.Rows(i)("id").ToString()
                         .Cells(1).Value = dt.Rows(i)("ItemName").ToString()
@@ -1577,8 +1617,10 @@ Public Class Standard_Sale
                 Next
             End If
             dt.Dispose()
+            dgItemSearch.ResumeLayout()
 
         Catch ex As Exception
+            If dgItemSearch.IsHandleCreated Then dgItemSearch.ResumeLayout()
             MsgBox(ex.Message, vbOKOnly + vbInformation, "Aadhat")
         End Try
     End Sub
@@ -2379,7 +2421,7 @@ Public Class Standard_Sale
 
     Private Sub txtNug_GotFocus(sender As Object, e As EventArgs) Handles txtNug.GotFocus
         If txtLot.TabStop = False Then
-            If dgItemSearch.ColumnCount = 0 Then ItemRowColumns()
+            If dgItemSearch.ColumnCount = 0 Then ItemRowColumns(False)
             If dgItemSearch.Rows.Count = 0 Then retriveItems()
             If dgItemSearch.SelectedRows.Count = 0 Then dgItemSearch.Visible = True : txtItem.Focus() : Exit Sub
             txtItemID.Text = Val(dgItemSearch.SelectedRows(0).Cells(0).Value)

@@ -1,19 +1,17 @@
 Imports System.IO
 Imports System.ComponentModel
+Imports System.Linq
 
 Public Class ApplyLicenseKey
 
-    Private Sub ApplyLicenseKey_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
-        RemoveHandler CompanyList.Resize, AddressOf CompanyGridBoundsChanged
-        RemoveHandler CompanyList.dg1.Resize, AddressOf CompanyGridBoundsChanged
-    End Sub
+    Private offlineActivationButton As Button
 
     Private Sub ApplyLicenseKey_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         If LicenseManager.UsageMode = LicenseUsageMode.Designtime Then Return
+        AddOfflineActivationButton()
+        Me.Top = 130
+        Me.Left = 84
         Me.FormBorderStyle = FormBorderStyle.None
-        FitOverCompanyGrid()
-        AddHandler CompanyList.Resize, AddressOf CompanyGridBoundsChanged
-        AddHandler CompanyList.dg1.Resize, AddressOf CompanyGridBoundsChanged
         Me.KeyPreview = True
         Dim filePath As String = Path.Combine(Application.StartupPath, "coreaccess.smx")
         ' ======================================
@@ -24,9 +22,13 @@ Public Class ApplyLicenseKey
             btnReleaseKey.Visible = True
             Dim store = AccentStorageHelper.LoadStore()
             If store IsNot Nothing Then
-                ' 🔹 Customer ID (from response_data)
+                Dim releasedSeat As Boolean = store.license_data IsNot Nothing AndAlso
+                    (String.IsNullOrEmpty(store.license_data.board_id) OrElse store.license_data.board_id.Trim() = "")
+
+                ' A released local seat requires the customer to re-enter the
+                ' customer code; active seats keep their server-issued code locked.
                 If store.response_data IsNot Nothing Then
-                    txtCustomerID.Text = store.response_data.customer_code
+                    txtCustomerID.Text = If(releasedSeat, "", store.response_data.customer_code)
                 End If
 
                 ' 🔹 Fill details from coreaccess.smx
@@ -42,7 +44,9 @@ Public Class ApplyLicenseKey
             End If
 
             ' 🔒 Disable ALL info fields
-            txtCustomerID.Enabled = False
+            Dim seatReleased As Boolean = store IsNot Nothing AndAlso store.license_data IsNot Nothing AndAlso
+                (String.IsNullOrEmpty(store.license_data.board_id) OrElse store.license_data.board_id.Trim() = "")
+            txtCustomerID.Enabled = seatReleased
             txtFrimName.Enabled = False
             txtfullAddress.Enabled = False
             txtcity.Enabled = False
@@ -80,40 +84,111 @@ Public Class ApplyLicenseKey
         End If
     End Sub
 
-    Private Sub CompanyGridBoundsChanged(sender As Object, e As EventArgs)
-        FitOverCompanyGrid()
+    Private Sub AddOfflineActivationButton()
+        If offlineActivationButton IsNot Nothing Then Return
+        offlineActivationButton = New Button With {
+            .Name = "btnOfflineActivation",
+            .Text = "Offline Activation",
+            .Location = New Point(100, 286),
+            .Size = New Size(180, 30),
+            .BackColor = Color.SteelBlue,
+            .ForeColor = Color.White,
+            .FlatStyle = FlatStyle.Flat,
+            .Font = New Font("Times New Roman", 10.0!, FontStyle.Regular),
+            .UseVisualStyleBackColor = False,
+            .TabIndex = 40224
+        }
+        offlineActivationButton.FlatAppearance.BorderSize = 0
+        'AddHandler offlineActivationButton.Click, AddressOf OfflineActivationButton_Click
+        Panel5.Controls.Add(offlineActivationButton)
     End Sub
 
-    Private Sub FitOverCompanyGrid()
-        Dim gridBounds As Rectangle = CompanyGridBounds()
-        If gridBounds.Width < 1 OrElse gridBounds.Height < 1 Then Return
-        Me.Bounds = gridBounds
+   
+
+    Private Sub GenerateOfflineActivationRequest()
+        Dim requiredFields As String() = {
+            txtFrimName.Text.Trim(), txtfullAddress.Text.Trim(), txtcity.Text.Trim(), txtState.Text.Trim(),
+            txtMobile1.Text.Trim(), txtMobile2.Text.Trim(), txtEmail.Text.Trim()
+        }
+        If requiredFields.Any(Function(value) String.IsNullOrEmpty(value) OrElse value.Trim() = "") Then
+            For Each field As TextBox In New TextBox() {txtFrimName, txtfullAddress, txtcity, txtState, txtMobile1, txtMobile2, txtEmail}
+                If String.IsNullOrEmpty(field.Text) OrElse field.Text.Trim() = "" Then field.Enabled = True
+            Next
+            MsgBox("Firm Name, Address, City, State, both Mobile fields, and Email are required for offline activation.", vbExclamation, "Details Required")
+            Return
+        End If
+
+        Dim validEmail As Boolean = False
+        Try
+            Dim emailAddress As New System.Net.Mail.MailAddress(txtEmail.Text.Trim())
+            validEmail = String.Equals(emailAddress.Address, txtEmail.Text.Trim(), StringComparison.OrdinalIgnoreCase)
+        Catch
+            validEmail = False
+        End Try
+        If Not validEmail Then
+            txtEmail.Enabled = True
+            MsgBox("Enter a valid Email address before creating the offline request.", vbExclamation, "Invalid Email")
+            txtEmail.Focus()
+            Return
+        End If
+
+        Dim boardId As String = AccentStorageHelper.GetMotherboardID().Trim()
+        If boardId = "" OrElse String.IsNullOrEmpty(Environment.MachineName) OrElse Environment.MachineName.Trim() = "" Then
+            MsgBox("Aadhat could not read this PC's Board ID or PC Name. The request file was not created.", vbCritical, "PC Details Missing")
+            Return
+        End If
+
+        Dim requestData As New LicenseData With {
+            .board_id = boardId,
+            .pc_name = Environment.MachineName,
+            .firm_name = txtFrimName.Text.Trim(),
+            .address = txtfullAddress.Text.Trim(),
+            .city = txtcity.Text.Trim(),
+            .state = txtState.Text.Trim(),
+            .mobile1 = txtMobile1.Text.Trim(),
+            .mobile2 = txtMobile2.Text.Trim(),
+            .email = txtEmail.Text.Trim()
+        }
+
+        Using dialog As New SaveFileDialog()
+            dialog.Title = "Save Aadhat Offline Activation Request"
+            dialog.Filter = "License request (*.req)|*.req"
+            dialog.FileName = "Lic.req"
+            dialog.AddExtension = True
+            If dialog.ShowDialog(Me) <> DialogResult.OK Then Return
+            If AccentStorageHelper.SaveOfflineActivationRequest(requestData, dialog.FileName) Then
+                MsgBox("The activation request file has been generated successfully. Please share it with your service provider.", vbInformation, "Request Generated")
+            Else
+                MsgBox("Could not create the request file." & vbCrLf & AccentStorageHelper.LastLicenseError, vbCritical, "Offline Activation")
+            End If
+        End Using
     End Sub
 
-    ' Called before Show() from CompanyList/login flows to prevent a normal-size frame.
+    Private Sub ImportOfflineLicenseFile()
+        Using dialog As New OpenFileDialog()
+            dialog.Title = "Select the License File returned by CRM"
+            dialog.Filter = "Aadhat license file (*.smx)|*.smx|All files (*.*)|*.*"
+            dialog.CheckFileExists = True
+            If dialog.ShowDialog(Me) <> DialogResult.OK Then Return
+            If AccentStorageHelper.ImportOfflineLicenseFile(dialog.FileName) Then
+                MsgBox("License file imported and activated on this PC. Restart Aadhat to continue.", vbInformation, "Offline Activation Complete")
+                Application.Restart()
+            Else
+                MsgBox("License file could not be imported." & vbCrLf & AccentStorageHelper.LastLicenseError, vbCritical, "Offline Activation Failed")
+            End If
+        End Using
+    End Sub
+
+    ' Keep the activation overlay at its original designed size and position.
     Public Sub PrepareGridOverlay()
-        ' Capture the designer canvas before the form is fitted over the
-        ' CompanyList grid. Without this marker/capture, the shared scaler
-        ' interprets the grid-sized overlay as a full MDI workspace form.
-        Me.Tag = "ResponsiveOverlay"
         Me.FormBorderStyle = FormBorderStyle.None
         Me.ControlBox = False
         Me.MaximizeBox = False
         Me.MinimizeBox = False
-        Dim scaler As GenericResponsiveFormScaler = GenericResponsiveFormScaler.Bind(Me)
-        'scaler.PrepareForFirstShow()
         Me.StartPosition = FormStartPosition.Manual
-        FitOverCompanyGrid()
+        Me.Top = 130
+        Me.Left = 84
     End Sub
-
-    Private Function CompanyGridBounds() As Rectangle
-        If CompanyList Is Nothing OrElse CompanyList.IsDisposed OrElse CompanyList.dg1 Is Nothing Then Return Rectangle.Empty
-
-        Return New Rectangle(CompanyList.Left + CompanyList.dg1.Left,
-                             CompanyList.Top + CompanyList.dg1.Top,
-                             CompanyList.dg1.Width,
-                             CompanyList.dg1.Height)
-    End Function
 
     Private Function IsCustomerCode(input As String) As Boolean
         Return System.Text.RegularExpressions.Regex.IsMatch(input, "^\d{6}$")
@@ -125,6 +200,36 @@ Public Class ApplyLicenseKey
             "^[A-Z0-9]{6}(-[A-Z0-9]{6}){3}$",
             System.Text.RegularExpressions.RegexOptions.IgnoreCase
         )
+    End Function
+
+    Private Function ActivateBaseLicenseWithConfirmation(ByVal data As LicenseData) As CustomerActivationResponse
+        Dim rawResponse As String = AccentStorageHelper.SaveLicense(data)
+        Dim response As CustomerActivationResponse = Nothing
+        Try
+            response = Newtonsoft.Json.JsonConvert.DeserializeObject(Of CustomerActivationResponse)(rawResponse)
+        Catch
+        End Try
+
+        If response IsNot Nothing AndAlso response.status = "confirmation_required" AndAlso
+           response.code = "RELEASED_SEAT_AVAILABLE" Then
+            Dim choice As MsgBoxResult = MsgBox(
+                "A released license seat is available. Do you want to activate this PC using the same license key?",
+                MsgBoxStyle.Question Or MsgBoxStyle.YesNo,
+                "License Seat Transfer"
+            )
+            If choice <> MsgBoxResult.Yes Then
+                Return response
+            End If
+
+            rawResponse = AccentStorageHelper.SaveLicense(data, True)
+            Try
+                response = Newtonsoft.Json.JsonConvert.DeserializeObject(Of CustomerActivationResponse)(rawResponse)
+            Catch
+                response = Nothing
+            End Try
+        End If
+
+        Return response
     End Function
 
     Private Sub btnApply_Click(sender As Object, e As EventArgs) Handles btnApply.Click
@@ -148,17 +253,37 @@ Public Class ApplyLicenseKey
         '-------------------------------
         If IsCustomerCode(inputKey) Then
 
-            If AccentStorageHelper.RetrieveLicense(inputKey) Then
+            Dim retrieved As Boolean = AccentStorageHelper.RetrieveLicense(inputKey)
+            If Not retrieved AndAlso AccentStorageHelper.LastLicenseError = "transfer_confirmation_required" Then
+                Dim choice As MsgBoxResult = MsgBox(
+                    "A released license seat is available. Do you want to activate this PC using the same license key?",
+                    MsgBoxStyle.Question Or MsgBoxStyle.YesNo,
+                    "License Seat Transfer"
+                )
+                If choice = MsgBoxResult.Yes Then
+                    retrieved = AccentStorageHelper.RetrieveLicense(inputKey, True)
+                Else
+                    AccentStorageHelper.LastLicenseError = "Transfer canceled. No license seat was changed."
+                End If
+            End If
+
+            If retrieved Then
                 If AccentStorageHelper.IsLicenseUsable() Then
                     MsgBox("License retrieved and activated on this PC.", vbInformation)
                     Me.Close()
-                ElseIf AccentStorageHelper.IsLocallyBlocked() OrElse AccentStorageHelper.LastLicenseError = "blocked" Then
+                ElseIf AccentStorageHelper.LastLicenseError = "blocked" Then
                     MsgBox("Licence is blocked.", vbCritical, "Access Denied")
                 Else
-                    MsgBox("Unable to retrieve license. This PC may not be authorized or license is expired.", vbCritical)
+                    MsgBox("Unable to activate the retrieved license on this PC." & vbCrLf &
+                           AccentStorageHelper.LastLicenseError,
+                           vbCritical,
+                           "License activation failed")
                 End If
             Else
-                MsgBox("Unable to retrieve license. This PC may not be authorized or license is blocked.", vbCritical)
+                MsgBox("Unable to retrieve license." & vbCrLf &
+                       AccentStorageHelper.LastLicenseError,
+                       vbCritical,
+                       "License retrieval failed")
             End If
 
             Exit Sub
@@ -170,6 +295,20 @@ Public Class ApplyLicenseKey
         If Not IsLicenseOrAmcKey(inputKey) Then
             MsgBox("Invalid License / AMC Key format!", vbCritical)
             Exit Sub
+        End If
+
+        ' A released PC must re-enter its customer code to retrieve its seat.
+        ' Do not let the cached base key silently reactivate it from this form.
+        If store IsNot Nothing AndAlso store.license_data IsNot Nothing AndAlso
+           String.Equals(inputKey, store.license_data.license_key, StringComparison.OrdinalIgnoreCase) Then
+            If String.IsNullOrEmpty(store.license_data.board_id) OrElse store.license_data.board_id.Trim() = "" Then
+                MsgBox("This PC's license seat was released. Enter the 6-digit customer code to retrieve it.",
+                       vbInformation,
+                       "Customer code required")
+                txtLicKey.Clear()
+                txtLicKey.Focus()
+                Exit Sub
+            End If
         End If
 
         '==============================================================
@@ -198,13 +337,7 @@ Public Class ApplyLicenseKey
                 .email = txtEmail.Text
             }
 
-            Dim response = AccentStorageHelper.SaveLicense(data)
-            Dim respObj As CustomerActivationResponse = Nothing
-
-            Try
-                respObj = Newtonsoft.Json.JsonConvert.DeserializeObject(Of CustomerActivationResponse)(response)
-            Catch
-            End Try
+            Dim respObj As CustomerActivationResponse = ActivateBaseLicenseWithConfirmation(data)
 
             If respObj Is Nothing Then
                 MsgBox("License server se valid response nahi mila. Internet/TLS setting check karke dubara try karein.", vbCritical)
@@ -347,5 +480,20 @@ Public Class ApplyLicenseKey
     Private Sub GenericResponsiveFormScaler_Load(ByVal sender As Object, ByVal e As EventArgs) Handles MyBase.Load
         If LicenseManager.UsageMode = LicenseUsageMode.Designtime Then Return
         GenericResponsiveFormScaler.Bind(Me)
+    End Sub
+
+    Private Sub btnOfflineActivation_Click(sender As Object, e As EventArgs) Handles btnOfflineActivation.Click
+        Dim choice As MsgBoxResult = MsgBox(
+          "Yes: create an activation request file." & vbCrLf &
+          "No: import the license file provided by your service provider.",
+          MsgBoxStyle.Question Or MsgBoxStyle.YesNoCancel,
+          "Offline Activation"
+      )
+
+        If choice = MsgBoxResult.Yes Then
+            GenerateOfflineActivationRequest()
+        ElseIf choice = MsgBoxResult.No Then
+            ImportOfflineLicenseFile()
+        End If
     End Sub
 End Class

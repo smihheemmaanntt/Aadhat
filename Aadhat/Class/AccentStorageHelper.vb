@@ -3,6 +3,7 @@ Imports System.Net
 Imports System.Text
 Imports System.Security.Cryptography
 Imports Newtonsoft.Json
+Imports Newtonsoft.Json.Linq
 Imports System.Management
 Imports System.Linq
 
@@ -26,6 +27,7 @@ End Class
 
 Public Class CustomerActivationResponse
     Public Property status As String
+    Public Property code As String
     Public Property message As String
     Public Property customer_code As String
 
@@ -185,24 +187,75 @@ Public Class AccentStorageHelper
             Dim json As String = WinHttpHelper.GetData(url, True)
             If String.IsNullOrEmpty(json) Then Return Nothing
 
-            Dim obj = JsonConvert.DeserializeObject(Of Dictionary(Of String, Object))(json)
+            ' Parse the nested response as JSON tokens. The top-level is_blocked
+            ' field is legacy-compatible and is true for released/inactive seats
+            ' too, so it must never by itself trigger the actual-block message.
+            Dim obj As JObject = JObject.Parse(json)
 
-            If obj Is Nothing OrElse Not obj.ContainsKey("status") OrElse Convert.ToString(obj("status")).ToLower() <> "success" Then
+            If obj Is Nothing OrElse obj("status") Is Nothing OrElse
+               Convert.ToString(obj("status")).Trim().ToLowerInvariant() <> "success" Then
                 Return Nothing
             End If
 
-            If Not obj.ContainsKey("is_blocked") OrElse
-               Not obj.ContainsKey("board_authorized") OrElse
-               Not obj.ContainsKey("can_use_license") Then Return Nothing
+            Dim blockReason As String = Convert.ToString(obj("block_reason")).Trim().ToLowerInvariant()
+            Dim boardStatus As String = ""
+            Dim specificBoard As JObject = TryCast(obj("specific_board"), JObject)
+            Dim boardExplicitlyBlocked As Boolean = False
+            If specificBoard IsNot Nothing Then
+                If specificBoard("status") IsNot Nothing Then
+                    boardStatus = Convert.ToString(specificBoard("status")).Trim().ToLowerInvariant()
+                End If
+                If specificBoard("is_blocked") IsNot Nothing Then
+                    boardExplicitlyBlocked = Convert.ToBoolean(specificBoard("is_blocked"))
+                End If
+            End If
 
-            Dim apiBlocked As Boolean = Convert.ToBoolean(obj("is_blocked")) OrElse
-                                        Not Convert.ToBoolean(obj("board_authorized")) OrElse
-                                        Not Convert.ToBoolean(obj("can_use_license"))
+            Dim customerExplicitlyBlocked As Boolean = False
+            Dim customerBlockedToken As JToken = obj.SelectToken("block_status.customer_blocked")
+            If customerBlockedToken IsNot Nothing Then
+                customerExplicitlyBlocked = Convert.ToBoolean(customerBlockedToken)
+            End If
 
-            ' CRM is authoritative for the current board. Once a seat is
-            ' assigned back to this PC, the successful status response can
-            ' clear its released marker; otherwise it remains locally blocked.
-            SetLocalBlock(apiBlocked)
+            Dim boardUnauthorized As Boolean = False
+            If obj("board_authorized") IsNot Nothing Then
+                boardUnauthorized = Not Convert.ToBoolean(obj("board_authorized"))
+            End If
+            Dim licenseUnavailable As Boolean = False
+            If obj("can_use_license") IsNot Nothing Then
+                licenseUnavailable = Not Convert.ToBoolean(obj("can_use_license"))
+            End If
+
+            Dim explicitlyBlocked As Boolean = customerExplicitlyBlocked OrElse
+                                               boardExplicitlyBlocked OrElse
+                                               boardStatus = "blocked" OrElse
+                                               blockReason = "customer is blocked" OrElse
+                                               blockReason = "board is blocked"
+            Dim releasedSeat As Boolean = boardStatus = "inactive" OrElse
+                                          boardStatus = "not_found" OrElse
+                                          blockReason.Contains("inactive") OrElse
+                                          blockReason.Contains("released") OrElse
+                                          blockReason.Contains("not_found") OrElse
+                                          blockReason.Contains("not found")
+            Dim apiBlocked As Boolean = explicitlyBlocked OrElse
+                                        releasedSeat OrElse
+                                        boardUnauthorized OrElse licenseUnavailable
+
+            If apiBlocked Then
+                If explicitlyBlocked Then
+                    LastLicenseError = "blocked"
+                ElseIf releasedSeat Then
+                    LastLicenseError = "released"
+                Else
+                    LastLicenseError = "not_authorized"
+                End If
+            End If
+
+            ' Persist only actual blocks. CRM is authoritative for release state:
+            ' remove stale local binding whenever it reports this board released.
+            SetLocalBlock(explicitlyBlocked)
+            If releasedSeat AndAlso Not explicitlyBlocked Then
+                RemoveReleasedBoardFromLocalStore(GetMotherboardID())
+            End If
             Return apiBlocked
 
             Return Nothing
@@ -219,6 +272,39 @@ Public Class AccentStorageHelper
             Dim store = LoadStore()
             If store Is Nothing Then Return
             store.is_blocked = status
+            SaveStore(store)
+        Catch
+        End Try
+    End Sub
+
+    Private Shared Sub RemoveReleasedBoardFromLocalStore(ByVal boardId As String)
+        Try
+            Dim normalizedBoardId As String = NormalizeBoardId(boardId)
+            If normalizedBoardId = "" Then Return
+
+            Dim store As FinalStore = LoadStore()
+            If store Is Nothing Then Return
+
+            store.is_blocked = False
+            Dim remainingBoards As String = ""
+            If store.response_data IsNot Nothing Then
+                remainingBoards = String.Join(",", SplitBoardIds(store.response_data.board_ids).
+                    Where(Function(id) id <> normalizedBoardId).ToArray())
+                store.response_data.board_ids = remainingBoards
+            End If
+
+            If store.license_data IsNot Nothing Then
+                If NormalizeBoardId(store.license_data.board_id) = normalizedBoardId Then
+                    store.license_data.board_id = ""
+                    store.license_data.pc_name = ""
+                End If
+                If remainingBoards = "" Then
+                    remainingBoards = String.Join(",", SplitBoardIds(store.license_data.board_ids).
+                        Where(Function(id) id <> normalizedBoardId).ToArray())
+                End If
+                store.license_data.board_ids = remainingBoards
+            End If
+
             SaveStore(store)
         Catch
         End Try
@@ -274,7 +360,7 @@ Public Class AccentStorageHelper
         End If
         Dim json = Decrypt(File.ReadAllText(storePath))
         If json = "" Then Return New FinalStore With {.amc = New List(Of AmcData)}
-        Return JsonConvert.DeserializeObject(Of FinalStore)(json)
+        Return DeserializeStore(json)
     End Function
 
     Public Shared Sub SaveStore(store As FinalStore)
@@ -290,10 +376,154 @@ Public Class AccentStorageHelper
             Dim json As String = Decrypt(File.ReadAllText(filePath))
             If json = "" Then Return False
 
-            Dim store = JsonConvert.DeserializeObject(Of FinalStore)(json)
+            Dim store = DeserializeStore(json)
             Return store IsNot Nothing AndAlso store.license_data IsNot Nothing AndAlso store.response_data IsNot Nothing
         Catch
             Return False
+        End Try
+    End Function
+
+    ' Older coreaccess.smx files store board_ids as comma-separated text.
+    ' Some CRM endpoints now return a JSON array. Normalize both shapes before
+    ' mapping to the legacy String properties so old and new files remain readable.
+    Private Shared Function DeserializeStore(ByVal json As String) As FinalStore
+        Dim root As JObject = JObject.Parse(json)
+        NormalizeBoardIdsToken(root, "license_data")
+        NormalizeBoardIdsToken(root, "response_data")
+        Return root.ToObject(Of FinalStore)()
+    End Function
+
+    Private Shared Sub NormalizeBoardIdsToken(ByVal root As JObject, ByVal objectName As String)
+        Dim data As JObject = TryCast(root(objectName), JObject)
+        If data Is Nothing Then Return
+
+        Dim boardIds As JToken = data("board_ids")
+        If boardIds Is Nothing OrElse boardIds.Type <> JTokenType.Array Then Return
+
+        Dim values As New List(Of String)
+        For Each item As JToken In DirectCast(boardIds, JArray)
+            Dim value As String = Convert.ToString(item).Trim()
+            If value <> "" Then values.Add(value)
+        Next
+        data("board_ids") = String.Join(",", values.ToArray())
+    End Sub
+
+    ' Read and validate the encrypted coreaccess.smx before deciding whether
+    ' the fresh/offline activation option should be available.
+    Public Shared Function HasValidLicenseFile() As Boolean
+        If Not IsValidStoreFile(storePath) Then Return False
+        Try
+            Dim store As FinalStore = LoadStore()
+            Return store IsNot Nothing AndAlso
+                   store.license_data IsNot Nothing AndAlso
+                   store.response_data IsNot Nothing AndAlso
+                   String.Equals(store.response_data.status, "success", StringComparison.OrdinalIgnoreCase)
+        Catch
+            Return False
+        End Try
+    End Function
+
+    ' Offline request contains customer/PC details only. CRM assigns the customer
+    ' code and license key after the service provider reviews the imported request.
+    Public Shared Function SaveOfflineActivationRequest(ByVal data As LicenseData, ByVal filePath As String) As Boolean
+        Try
+            If data Is Nothing OrElse String.IsNullOrEmpty(filePath) OrElse filePath.Trim() = "" Then Return False
+            Dim request As JObject = JObject.FromObject(New With {
+                .format = "AADHAT_OFFLINE_ACTIVATION_REQUEST",
+                .version = 2,
+                .board_id = data.board_id,
+                .pc_name = data.pc_name,
+                .firm_name = data.firm_name,
+                .address = data.address,
+                .city = data.city,
+                .state = data.state,
+                .mobile1 = data.mobile1,
+                .mobile2 = data.mobile2,
+                .email = data.email
+            })
+            ' CRM will assign the customer code and license key after review.
+            ' Keep the AES/Base64 envelope compatible with coreaccess.smx.
+            File.WriteAllText(filePath, Encrypt(request.ToString(Formatting.Indented)), New UTF8Encoding(False))
+            Return True
+        Catch ex As Exception
+            LastLicenseError = ex.Message
+            Return False
+        End Try
+    End Function
+
+    Public Shared Function ImportOfflineLicenseFile(ByVal filePath As String) As Boolean
+        Try
+            If Not File.Exists(filePath) Then
+                LastLicenseError = "License file was not found."
+                Return False
+            End If
+
+            Dim plainText As String = Decrypt(File.ReadAllText(filePath, Encoding.UTF8).Trim())
+            If String.IsNullOrEmpty(plainText) OrElse plainText.Trim() = "" Then
+                LastLicenseError = "The selected file is not a valid Aadhat license file."
+                Return False
+            End If
+
+            Dim newStore As FinalStore = DeserializeStore(plainText)
+            If newStore Is Nothing OrElse newStore.license_data Is Nothing OrElse newStore.response_data Is Nothing Then
+                LastLicenseError = "The selected file does not contain complete license data."
+                Return False
+            End If
+            If Not String.Equals(newStore.response_data.status, "success", StringComparison.OrdinalIgnoreCase) Then
+                LastLicenseError = "The license file is not activated."
+                Return False
+            End If
+            If newStore.is_blocked Then
+                LastLicenseError = "This license is blocked. Contact your service provider."
+                Return False
+            End If
+
+            Dim currentBoard As String = GetMotherboardID().Trim()
+            If currentBoard = "" OrElse Not String.Equals(currentBoard, Convert.ToString(newStore.license_data.board_id).Trim(), StringComparison.OrdinalIgnoreCase) Then
+                LastLicenseError = "This license file was generated for a different PC."
+                Return False
+            End If
+
+            If Not String.IsNullOrEmpty(newStore.license_data.pc_name) AndAlso newStore.license_data.pc_name.Trim() <> "" AndAlso
+               Not String.Equals(Environment.MachineName.Trim(), newStore.license_data.pc_name.Trim(), StringComparison.OrdinalIgnoreCase) Then
+                LastLicenseError = "This license file was generated for a different PC name."
+                Return False
+            End If
+
+            newStore.amc = If(newStore.amc, New List(Of AmcData))
+            Dim previousFile As Byte() = Nothing
+            If File.Exists(storePath) Then previousFile = File.ReadAllBytes(storePath)
+            SaveStore(newStore)
+            If Not IsLicenseUsable() Then
+                Dim validationError As String = LastLicenseError
+                If previousFile Is Nothing Then
+                    File.Delete(storePath)
+                Else
+                    File.WriteAllBytes(storePath, previousFile)
+                End If
+                LastLicenseError = validationError
+                Return False
+            End If
+            LastLicenseError = ""
+            Return True
+        Catch ex As Exception
+            LastLicenseError = ex.Message
+            Return False
+        End Try
+    End Function
+
+    Private Shared Function ReadRetrieveError(ByVal responseText As String) As String
+        Try
+            If String.IsNullOrEmpty(responseText) OrElse responseText.Trim() = "" Then Return ""
+            Dim response As JObject = JObject.Parse(responseText)
+            Dim responseCode As String = Convert.ToString(response("code")).Trim().ToUpperInvariant()
+            If responseCode = "RELEASED_SEAT_AVAILABLE" Then Return "transfer_confirmation_required"
+
+            Dim message As String = Convert.ToString(response("message")).Trim()
+            If message <> "" Then Return message
+            Return responseText
+        Catch
+            Return ""
         End Try
     End Function
 
@@ -395,9 +625,26 @@ Public Class AccentStorageHelper
     '=====================================================
     ' SAVE LICENSE (FRESH + RESPONSE DRIVEN STORE)
     '=====================================================
-    Public Shared Function SaveLicense(data As LicenseData) As String
+    Public Shared Function SaveLicense(data As LicenseData, Optional confirmTransfer As Boolean = False) As String
 
-        Dim res = PostJson(ValidateLicenseUrl, data)
+        ' Keep the legacy LicenseData/.smx schema unchanged. The transfer
+        ' confirmation flag belongs only to this validation API request.
+        Dim requestPayload = New With {
+            .firm_name = data.firm_name,
+            .address = data.address,
+            .city = data.city,
+            .state = data.state,
+            .mobile1 = data.mobile1,
+            .mobile2 = data.mobile2,
+            .email = data.email,
+            .license_key = data.license_key,
+            .product_id = data.product_id,
+            .pc_name = data.pc_name,
+            .board_id = data.board_id,
+            .board_ids = data.board_ids,
+            .confirm_transfer = confirmTransfer
+        }
+        Dim res = PostJson(ValidateLicenseUrl, requestPayload)
         Dim resp As CustomerActivationResponse = Nothing
 
         Try
@@ -532,8 +779,9 @@ Public Class AccentStorageHelper
                 Return False
             End If
 
-            ' This PC must stay locked even if it goes offline after release.
-            store.is_blocked = True
+            ' CRM has confirmed release. Remove this PC from the local
+            ' authorization list without marking the license as blocked.
+            store.is_blocked = False
             ' Remove this machine binding from the local encrypted store so the
             ' old PC returns to the license/apply screen after a successful
             ' release. Other LAN seats remain listed and usable.
@@ -541,15 +789,15 @@ Public Class AccentStorageHelper
                 store.license_data.board_id = ""
                 store.license_data.pc_name = ""
             End If
-            If store.response_data IsNot Nothing Then
-                store.response_data.board_ids = If(response.remaining_board_ids Is Nothing,
-                    store.response_data.board_ids,
-                    String.Join(",", response.remaining_board_ids.ToArray()))
-            End If
+            Dim activeBoards As String = ""
             If response.remaining_board_ids IsNot Nothing Then
-                Dim activeBoards As String = String.Join(",", response.remaining_board_ids.ToArray())
-                If store.license_data IsNot Nothing Then store.license_data.board_ids = activeBoards
+                activeBoards = String.Join(",", response.remaining_board_ids.ToArray())
+            ElseIf store.response_data IsNot Nothing Then
+                activeBoards = String.Join(",", SplitBoardIds(store.response_data.board_ids).
+                    Where(Function(id) id <> NormalizeBoardId(boardId)).ToArray())
             End If
+            If store.response_data IsNot Nothing Then store.response_data.board_ids = activeBoards
+            If store.license_data IsNot Nothing Then store.license_data.board_ids = activeBoards
             SaveStore(store)
             LastLicenseError = ""
             Return True
@@ -562,9 +810,13 @@ Public Class AccentStorageHelper
     '=====================================================
     ' RETRIEVE LICENSE
     '=====================================================
-    Public Shared Function RetrieveLicense(customerCode As String) As Boolean
+    Public Shared Function RetrieveLicense(customerCode As String, Optional confirmTransfer As Boolean = False) As Boolean
+        LastLicenseError = ""
         Try
-            If Not IsInternetAvailable() AndAlso Not UseLegacyHttpMode() Then Return False
+            If Not IsInternetAvailable() AndAlso Not UseLegacyHttpMode() Then
+                LastLicenseError = "Internet connection is unavailable."
+                Return False
+            End If
             ConfigureSecureConnection()
 
             Dim currentStore As FinalStore = LoadStore()
@@ -577,31 +829,60 @@ Public Class AccentStorageHelper
                 "?customer_code=" & Uri.EscapeDataString(customerCode) & _
                 "&license_key=" & Uri.EscapeDataString(If(currentLicenseKey, "")) & _
                 "&board_id=" & Uri.EscapeDataString(AccentStorageHelper.GetMotherboardID()) & _
-                "&pc_name=" & Uri.EscapeDataString(Environment.MachineName)
+                "&pc_name=" & Uri.EscapeDataString(Environment.MachineName) & _
+                If(confirmTransfer, "&confirm_transfer=1", "")
 
             Dim tempPath As String = storePath & ".tmp"
             If File.Exists(tempPath) Then File.Delete(tempPath)
 
             If UseLegacyHttpMode() Then
-                If Not WinHttpHelper.DownloadFile(url, tempPath) Then Return False
+                If Not WinHttpHelper.DownloadFile(url, tempPath) Then
+                    LastLicenseError = ReadRetrieveError(WinHttpHelper.GetData(url, False))
+                    If LastLicenseError = "" Then LastLicenseError = "Legacy HTTP download failed. Check the CRM endpoint and server response."
+                    Return False
+                End If
             Else
                 Using wc As New WebClient()
                     wc.Headers(HttpRequestHeader.ContentType) = "application/octet-stream"
                     Dim data = wc.DownloadData(url)
-                    If data Is Nothing OrElse data.Length < 50 Then Return False
+                    If data Is Nothing OrElse data.Length < 50 Then
+                        LastLicenseError = "CRM returned an empty or incomplete license file."
+                        Return False
+                    End If
                     File.WriteAllBytes(tempPath, data)
                 End Using
             End If
 
             If Not IsValidStoreFile(tempPath) Then
                 If File.Exists(tempPath) Then File.Delete(tempPath)
+                LastLicenseError = "CRM response was downloaded but could not be decrypted as a valid license file."
                 Return False
             End If
 
             If File.Exists(storePath) Then File.Delete(storePath)
             File.Move(tempPath, storePath)
+            LastLicenseError = ""
             Return True
-        Catch
+        Catch ex As Exception
+            LastLicenseError = ex.Message
+            Dim webEx As WebException = TryCast(ex, WebException)
+            If webEx IsNot Nothing AndAlso webEx.Response IsNot Nothing Then
+                Try
+                    Using responseStream As Stream = webEx.Response.GetResponseStream()
+                        If responseStream IsNot Nothing Then
+                            Using reader As New StreamReader(responseStream)
+                                Dim responseText As String = reader.ReadToEnd()
+                                If Not String.IsNullOrEmpty(responseText) Then
+                                    LastLicenseError = ReadRetrieveError(responseText)
+                                    If LastLicenseError = "" Then LastLicenseError = responseText
+                                End If
+                            End Using
+                        End If
+                    End Using
+                Catch
+                End Try
+            End If
+
             If UseLegacyHttpMode() Then
                 Try
                     Dim currentStore As FinalStore = LoadStore()
@@ -614,7 +895,8 @@ Public Class AccentStorageHelper
                         "?customer_code=" & Uri.EscapeDataString(customerCode) & _
                         "&license_key=" & Uri.EscapeDataString(If(currentLicenseKey, "")) & _
                         "&board_id=" & Uri.EscapeDataString(AccentStorageHelper.GetMotherboardID()) & _
-                        "&pc_name=" & Uri.EscapeDataString(Environment.MachineName)
+                        "&pc_name=" & Uri.EscapeDataString(Environment.MachineName) & _
+                        If(confirmTransfer, "&confirm_transfer=1", "")
 
                     Dim tempPath As String = storePath & ".tmp"
                     If File.Exists(tempPath) Then File.Delete(tempPath)
@@ -622,11 +904,19 @@ Public Class AccentStorageHelper
                     If WinHttpHelper.DownloadFile(url, tempPath) AndAlso IsValidStoreFile(tempPath) Then
                         If File.Exists(storePath) Then File.Delete(storePath)
                         File.Move(tempPath, storePath)
+                        LastLicenseError = ""
                         Return True
                     End If
 
                     If File.Exists(tempPath) Then File.Delete(tempPath)
-                Catch
+                    Dim retryError As String = ReadRetrieveError(WinHttpHelper.GetData(url, False))
+                    If retryError <> "" Then
+                        LastLicenseError = retryError
+                    Else
+                        LastLicenseError = "Legacy HTTP retry failed. " & LastLicenseError
+                    End If
+                Catch legacyEx As Exception
+                    LastLicenseError = "Legacy HTTP retry failed: " & legacyEx.Message
                 End Try
             End If
             Return False
@@ -656,20 +946,11 @@ Public Class AccentStorageHelper
         If store Is Nothing OrElse store.response_data Is Nothing Then Return finalExpiry
 
         If store.amc IsNot Nothing AndAlso store.amc.Count > 0 Then
-            For Each item As AmcData In store.amc
-                Dim d As Date
-                If Date.TryParse(item.amc_end, d) AndAlso d > finalExpiry Then finalExpiry = d
-            Next
-        End If
-
-        If finalExpiry = Date.MinValue Then
+            ' Preserve legacy behavior: the most recently appended AMC row is
+            ' authoritative, and its end date takes precedence over base expiry.
+            Date.TryParse(store.amc(store.amc.Count - 1).amc_end, finalExpiry)
+        Else
             Date.TryParse(store.response_data.expires_on, finalExpiry)
-        End If
-        If finalExpiry = Date.MinValue Then
-            Date.TryParse(store.response_data.license_expiry_date, finalExpiry)
-        End If
-        If finalExpiry = Date.MinValue Then
-            Date.TryParse(store.response_data.license_expiry, finalExpiry)
         End If
         Return finalExpiry
     End Function
@@ -763,15 +1044,18 @@ Public Class AccentStorageHelper
             Return True
         End If
 
-        ' Every licensed login must be confirmed by CRM for this exact board.
-        ' Offline fallback would let an old released PC keep using its cached file.
+        ' Check the CRM whenever it is reachable. When it cannot be reached,
+        ' use the locally stored license and its cached block/seat state.
         Dim onlineBlock As Boolean? = CheckOnlineBlock(store.response_data.customer_code)
-        If Not onlineBlock.HasValue Then
-            LastLicenseError = "server_unavailable"
+        ' Match the legacy helper: when CRM cannot be reached, continue using
+        ' the locally validated seat. Successful CRM checks still enforce
+        ' current block/release status and the local board binding below.
+        If Not onlineBlock.HasValue AndAlso IsLocallyBlocked() Then
+            LastLicenseError = "blocked"
             Return False
         End If
-        If onlineBlock.Value Then
-            LastLicenseError = "blocked"
+        If onlineBlock.HasValue AndAlso onlineBlock.Value Then
+            If LastLicenseError = "" Then LastLicenseError = "not_authorized"
             Return False
         End If
 

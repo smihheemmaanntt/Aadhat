@@ -736,6 +736,9 @@ Public Class Purchase
 
     Private Function ValidatePurchaseRowsAgainstSales() As Boolean
         If Val(txtid.Text) = 0 Then Return True
+        ' Header-only edits (account/storage) must remain possible even when older
+        ' sale links are incomplete. Stock checks still apply when item/lot/nug changes.
+        If PurchaseStockRowsUnchanged() Then Return True
         Dim soldDt As DataTable = clsFun.ExecDataTable("Select ItemID, Lot, Sum(Nug) as SoldNug From Transaction2 Where PurchaseID=" & Val(txtid.Text) & " And TransType in ('Stock Sale','On Sale','Standard Sale','Store Out') Group By ItemID, Lot")
         If soldDt Is Nothing OrElse soldDt.Rows.Count = 0 Then Return True
 
@@ -770,6 +773,45 @@ Public Class Purchase
 
         Return True
     End Function
+
+    Private Function PurchaseStockRowsUnchanged() As Boolean
+        Dim originalRows As DataTable = clsFun.ExecDataTable("Select ItemID, LotNo, Sum(Nug) as Nug From Purchase Where VoucherID=" & Val(txtid.Text) & " Group By ItemID, LotNo")
+        If originalRows Is Nothing OrElse originalRows.Rows.Count = 0 Then Return False
+
+        Dim original As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
+        For Each row As DataRow In originalRows.Rows
+            Dim key As String = Val(row("ItemID").ToString()).ToString() & "|" & row("LotNo").ToString().Trim()
+            original(key) = Val(row("Nug").ToString())
+        Next
+
+        Dim edited As New Dictionary(Of String, Decimal)(StringComparer.OrdinalIgnoreCase)
+        For Each row As DataGridViewRow In dg1.Rows
+            If row.IsNewRow Then Continue For
+            Dim key As String = Val(row.Cells("ItemID").Value).ToString() & "|" & If(row.Cells("Lot No").Value, "").ToString().Trim()
+            If edited.ContainsKey(key) = False Then edited(key) = 0
+            edited(key) += Val(row.Cells("Nug").Value)
+        Next
+
+        If original.Count <> edited.Count Then Return False
+        For Each entry As KeyValuePair(Of String, Decimal) In original
+            If edited.ContainsKey(entry.Key) = False OrElse edited(entry.Key) <> entry.Value Then Return False
+        Next
+        Return True
+    End Function
+
+    Private Sub SyncPurchaseStockMetadataToSales()
+        Dim sellerId As Integer = If(CbpurchaseType.SelectedIndex = 0, Val(txtAccountID.Text), 28)
+        Dim sellerName As String = If(CbpurchaseType.SelectedIndex = 0, txtAccount.Text, clsFun.ExecScalarStr("Select AccountName From Accounts Where ID=28"))
+        Dim purchaseId As Integer = Val(txtid.Text)
+        Dim escapedSellerName As String = sellerName.Replace("'", "''")
+        Dim escapedStorageName As String = txtStorage.Text.Replace("'", "''")
+
+        clsFun.ExecNonQuery("Update Transaction2 SET SallerID=" & sellerId & ", SallerName='" & escapedSellerName & "', " &
+                            "StorageID=" & Val(txtStorageID.Text) & ", StorageName='" & escapedStorageName & "' Where PurchaseID=" & purchaseId)
+        clsFun.ExecNonQuery("Update Vouchers SET SallerID=" & sellerId & ", SallerName='" & escapedSellerName & "', " &
+                            "StorageID=" & Val(txtStorageID.Text) & ", StorageName='" & escapedStorageName & "' " &
+                            "Where ID In (Select Distinct VoucherID From Transaction2 Where PurchaseID=" & purchaseId & " And TransType In ('Stock Sale','On Sale','Standard Sale','Store Out'))")
+    End Sub
 
     Private Sub txtPurchaseTotAmount_KeyDown(sender As Object, e As KeyEventArgs) Handles txtAmount.KeyDown
         If txtItem.Text = "" Or Val(txtItemID.Text) < 0 Then txtItem.Focus() : Exit Sub
@@ -905,11 +947,7 @@ Public Class Purchase
                                 " DELETE from CrateVoucher WHERE TransType<>'Op Bal' and  VoucherID=" & Val(txtid.Text) & "")
 
                 DgPurchaseRecord() : dg2Record() : ServerTag = 1
-                clsFun.ExecNonQuery("Update Transaction2 SET SallerID=" & IIf(CbpurchaseType.SelectedIndex = 0, Val(txtAccountID.Text), (Val(28))) & ", " & _
-                             "SallerName= '" & IIf(CbpurchaseType.SelectedIndex = 0, txtAccount.Text, (clsFun.ExecScalarStr("Select AccountName From Accounts Where ID=28"))) & "', " & _
-                             "StorageID=" & Val(txtStorageID.Text) & ",StorageName='" & txtStorage.Text & "' Where PurchaseID='" & Val(txtid.Text) & "' ")
-                clsFun.ExecNonQuery("Update Vouchers SET SallerID=" & IIf(CbpurchaseType.SelectedIndex = 0, Val(txtAccountID.Text), (Val(28))) & ", StorageID=" & Val(txtStorageID.Text) & ",StorageName='" & txtStorage.Text & "', " & _
-                              "SallerName= '" & IIf(CbpurchaseType.SelectedIndex = 0, txtAccount.Text, (clsFun.ExecScalarStr("Select AccountName From Accounts Where ID=28"))) & "' Where ID= " & (clsFun.ExecScalarInt("Select VoucherID From Transaction2 Where PurchaseID='" & Val(txtid.Text) & "'")) & " ")
+                SyncPurchaseStockMetadataToSales()
                 Dim SellOutCharges As String = clsFun.ExecScalarStr("Select ChargeEffect From Controls")
                 If SellOutCharges <> "Yes" Or CbpurchaseType.Text = "Purchase" Then
                     SellerLedger() : ChargesLedger() : CrateLedger()
@@ -917,6 +955,7 @@ Public Class Purchase
                 Else
                     CrateLedger() : ServerCrateLedger()
                 End If
+                If Purchase_Register.Visible Then Purchase_Register.RefreshPurchaseRow(Val(txtid.Text))
             End If
             MsgBox("Record Updated Successfully.", vbInformation + vbOKOnly, "Updated") 'Insert Successfully", "Successfully", MessageBoxButtons.OK, MessageBoxIcon.Information)
         Catch ex As Exception
@@ -955,6 +994,7 @@ Public Class Purchase
                             " DELETE from CrateVoucher WHERE TransType<>'Op Bal' and  VoucherID=" & Val(txtid.Text) & "")
 
             DgPurchaseRecord() : dg2Record() : ServerTag = 1
+            SyncPurchaseStockMetadataToSales()
             Dim SellOutCharges As String = clsFun.ExecScalarStr("Select ChargeEffect From Controls")
             If SellOutCharges <> "Yes" Or CbpurchaseType.Text = "Purchase" Then
                 SellerLedger() : ChargesLedger() : CrateLedger()
@@ -962,6 +1002,7 @@ Public Class Purchase
             Else
                 CrateLedger() : ServerCrateLedger()
             End If
+            If Purchase_Register.Visible Then Purchase_Register.RefreshPurchaseRow(Val(txtid.Text))
             AlltextClear()
             '   MsgBox("Record Updated Successfully.", vbInformation + vbOKOnly, "Updated") 'Insert Successfully", "Successfully", MessageBoxButtons.OK, MessageBoxIcon.Information)
         Catch ex As Exception

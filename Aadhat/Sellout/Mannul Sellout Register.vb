@@ -1,4 +1,6 @@
 Public Class Scrip_Register
+    Private WithEvents searchTimer As New Windows.Forms.Timer With {.Interval = 140}
+    Private pendingSearchKind As String = String.Empty
     Dim strSDate As String
     Dim strEDate As String
     Dim dDate As DateTime
@@ -244,12 +246,12 @@ Public Class Scrip_Register
     Private Sub retrive(Optional ByVal condtion As String = "")
         Dim dt As New DataTable
         ' dt = clsFun.ExecDataTable("Select * from vouchers where entrydate='" & txtFromDate.Text & "' and txttoDate='" & txtFromDate.Text & "'and TransType='" & Me.Text & "'")
-        dt = clsFun.ExecDataTable("Select * FROM Vouchers WHERE EntryDate Between '" & CDate(Me.txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txttoDate.Text).ToString("yyyy-MM-dd") & "' and transtype='" & Me.Text & "' " & condtion & " order by EntryDate,cast(BillNo AS INTEGER)")
+        dt = clsFun.ExecDataTable("Select Vouchers.*, Accounts.OtherName as AccountOtherName FROM Vouchers Left Join Accounts On Accounts.ID=Vouchers.SallerID WHERE EntryDate Between '" & CDate(Me.txtFromDate.Text).ToString("yyyy-MM-dd") & "' And '" & CDate(txttoDate.Text).ToString("yyyy-MM-dd") & "' and transtype='" & Me.Text & "' " & condtion & " order by EntryDate,cast(BillNo AS INTEGER)")
         dg1.Rows.Clear()
         Try
             If dt.Rows.Count > 0 Then
+                dg1.Rows.Add(dt.Rows.Count)
                 For i = 0 To dt.Rows.Count - 1
-                    dg1.Rows.Add()
                     With dg1.Rows(i)
                         .Cells(0).readonly = False : .Cells(2).readonly = True
                         .Cells(3).readonly = True : .Cells(4).readonly = True
@@ -268,7 +270,7 @@ Public Class Scrip_Register
                         .Cells(9).Value = Format(Val(dt.Rows(i)("TotalCharges").ToString()), "0.00")
                         .Cells(11).Value = Format(Val(dt.Rows(i)("TotalAmount").ToString()), "0.00")
                         .Cells(10).Value = Format(Val(.cells(11).value) - Val(Val(.cells(8).value) + Val(.cells(9).value)), "0.00")
-                        .Cells(12).Value = clsFun.ExecScalarStr("Select OtherName From Accounts Where ID =" & Val(dt.Rows(i)("SallerID").ToString()) & "")
+                        .Cells(12).Value = dt.Rows(i)("AccountOtherName").ToString()
                     End With
                 Next
             End If
@@ -717,14 +719,41 @@ Public Class Scrip_Register
         End If
     End Sub
 
+    Private Sub QueueRegisterSearch(ByVal searchKind As String)
+        pendingSearchKind = searchKind
+        searchTimer.Stop()
+        searchTimer.Start()
+    End Sub
+
+    Private Sub searchTimer_Tick(sender As Object, e As EventArgs) Handles searchTimer.Tick
+        searchTimer.Stop()
+        Select Case pendingSearchKind
+            Case "account"
+                If txtAccountSearch.Text.Trim() <> String.Empty Then
+                    txtVoucherSearch.Clear()
+                    retrive(" And SallerName Like '" & txtAccountSearch.Text.Trim().Replace("'", "''") & "%'")
+                Else
+                    retrive()
+                End If
+            Case "voucher"
+                If txtVoucherSearch.Text.Trim() <> String.Empty Then
+                    txtAccountSearch.Clear()
+                    retrive(" And BillNo Like '" & txtVoucherSearch.Text.Trim().Replace("'", "''") & "'")
+                Else
+                    retrive()
+                End If
+            Case "vehicle"
+                If txtVehicleNo.Text.Trim() <> String.Empty Then
+                    txtAccountSearch.Clear() : txtVoucherSearch.Clear()
+                    retrive(" And VehicleNo Like '" & txtVehicleNo.Text.Trim().Replace("'", "''") & "%'")
+                Else
+                    retrive()
+                End If
+        End Select
+    End Sub
+
     Private Sub txtAccountSearch_KeyUp(sender As Object, e As KeyEventArgs) Handles txtAccountSearch.KeyUp
-        If txtAccountSearch.Text.Trim() <> "" Then
-            txtVoucherSearch.Clear()
-            retrive(" And SallerName Like '" & txtAccountSearch.Text.Trim() & "%'")
-        End If
-        If txtAccountSearch.Text.Trim() = "" Then
-            retrive()
-        End If
+        QueueRegisterSearch("account")
     End Sub
 
     Private Sub txtAccountSearch_TextChanged(sender As Object, e As EventArgs) Handles txtAccountSearch.TextChanged
@@ -732,13 +761,7 @@ Public Class Scrip_Register
     End Sub
 
     Private Sub txtVoucherSearch_KeyUp(sender As Object, e As KeyEventArgs) Handles txtVoucherSearch.KeyUp
-        If txtVoucherSearch.Text.Trim() <> "" Then
-            txtAccountSearch.Clear()
-            retrive(" And BillNo Like '" & txtVoucherSearch.Text.Trim() & "'")
-        End If
-        If txtVoucherSearch.Text.Trim() = "" Then
-            retrive()
-        End If
+        QueueRegisterSearch("voucher")
     End Sub
     Private Sub dtp2_ValueChanged(sender As Object, e As EventArgs) Handles dtp2.ValueChanged
         txttoDate.Text = dtp2.Value.ToString("dd-MM-yyyy")
@@ -755,13 +778,7 @@ Public Class Scrip_Register
     End Sub
 
     Private Sub txtVehicleNo_KeyUp(sender As Object, e As KeyEventArgs) Handles txtVehicleNo.KeyUp
-        If txtVehicleNo.Text.Trim() <> "" Then
-            txtAccountSearch.Clear() : txtVoucherSearch.Clear()
-            retrive(" And VehicleNo Like '" & txtVehicleNo.Text.Trim() & "%'")
-        End If
-        If txtVehicleNo.Text.Trim() = "" Then
-            retrive()
-        End If
+        QueueRegisterSearch("vehicle")
     End Sub
 
 
