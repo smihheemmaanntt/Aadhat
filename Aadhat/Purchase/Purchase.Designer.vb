@@ -23,27 +23,27 @@ Partial Class Purchase
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(Purchase))
-        Dim DataGridViewCellStyle22 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle23 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle24 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle25 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle26 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle27 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle28 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle29 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle30 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle31 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle32 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle33 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle34 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle35 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle36 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle37 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle38 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle39 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle40 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle41 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle42 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle1 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle2 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle3 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle4 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle5 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle6 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle7 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle8 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle9 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle10 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle11 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle12 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle13 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle14 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle15 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle16 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle17 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle18 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle19 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle20 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle21 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
         Me.btnMultiUpdate = New System.Windows.Forms.Button()
         Me.btnClose = New System.Windows.Forms.Button()
         Me.txtChargeID = New System.Windows.Forms.TextBox()
@@ -155,7 +155,6 @@ Partial Class Purchase
         Me.lblFarmer = New System.Windows.Forms.Label()
         Me.pnlWhatsapp = New System.Windows.Forms.Panel()
         Me.lblSim = New System.Windows.Forms.Label()
-        Me.cbSim = New System.Windows.Forms.ComboBox()
         Me.Label32 = New System.Windows.Forms.Label()
         Me.cbType = New System.Windows.Forms.ComboBox()
         Me.RadioPrint2 = New System.Windows.Forms.RadioButton()
@@ -166,6 +165,7 @@ Partial Class Purchase
         Me.txtWhatsappNo = New System.Windows.Forms.TextBox()
         Me.Button5 = New System.Windows.Forms.Button()
         Me.Button3 = New System.Windows.Forms.Button()
+        Me.cbSim = New System.Windows.Forms.ComboBox()
         Me.txtEntryDate = New System.Windows.Forms.TextBox()
         CType(Me.Dg2, System.ComponentModel.ISupportInitialize).BeginInit()
         CType(Me.dg1, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -530,34 +530,34 @@ Partial Class Purchase
         Me.Dg2.AllowUserToResizeRows = False
         Me.Dg2.BackgroundColor = System.Drawing.Color.GhostWhite
         Me.Dg2.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.[Single]
-        DataGridViewCellStyle22.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle22.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle22.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        DataGridViewCellStyle22.ForeColor = System.Drawing.Color.Crimson
-        DataGridViewCellStyle22.SelectionBackColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle22.SelectionForeColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle22.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
-        Me.Dg2.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle22
+        DataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
+        DataGridViewCellStyle1.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle1.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        DataGridViewCellStyle1.ForeColor = System.Drawing.Color.Crimson
+        DataGridViewCellStyle1.SelectionBackColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle1.SelectionForeColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
+        Me.Dg2.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle1
         Me.Dg2.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        DataGridViewCellStyle23.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle23.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle23.Font = New System.Drawing.Font("Times New Roman", 12.0!)
-        DataGridViewCellStyle23.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle23.SelectionBackColor = System.Drawing.Color.DarkGray
-        DataGridViewCellStyle23.SelectionForeColor = System.Drawing.Color.Maroon
-        DataGridViewCellStyle23.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
-        Me.Dg2.DefaultCellStyle = DataGridViewCellStyle23
+        DataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
+        DataGridViewCellStyle2.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle2.Font = New System.Drawing.Font("Times New Roman", 12.0!)
+        DataGridViewCellStyle2.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.DarkGray
+        DataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Maroon
+        DataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
+        Me.Dg2.DefaultCellStyle = DataGridViewCellStyle2
         Me.Dg2.EnableHeadersVisualStyles = False
         Me.Dg2.GridColor = System.Drawing.Color.Gray
         Me.Dg2.Location = New System.Drawing.Point(11, 504)
         Me.Dg2.Name = "Dg2"
         Me.Dg2.ReadOnly = True
         Me.Dg2.RowHeadersVisible = False
-        DataGridViewCellStyle24.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        DataGridViewCellStyle24.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle24.SelectionBackColor = System.Drawing.Color.DarkGray
-        DataGridViewCellStyle24.SelectionForeColor = System.Drawing.Color.Maroon
-        Me.Dg2.RowsDefaultCellStyle = DataGridViewCellStyle24
+        DataGridViewCellStyle3.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        DataGridViewCellStyle3.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.DarkGray
+        DataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.Maroon
+        Me.Dg2.RowsDefaultCellStyle = DataGridViewCellStyle3
         Me.Dg2.ScrollBars = System.Windows.Forms.ScrollBars.Vertical
         Me.Dg2.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
         Me.Dg2.Size = New System.Drawing.Size(750, 120)
@@ -802,23 +802,23 @@ Partial Class Purchase
         Me.dg1.AllowUserToResizeRows = False
         Me.dg1.BackgroundColor = System.Drawing.Color.GhostWhite
         Me.dg1.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.[Single]
-        DataGridViewCellStyle25.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle25.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle25.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        DataGridViewCellStyle25.ForeColor = System.Drawing.Color.Crimson
-        DataGridViewCellStyle25.SelectionBackColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle25.SelectionForeColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle25.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
-        Me.dg1.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle25
+        DataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
+        DataGridViewCellStyle4.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle4.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        DataGridViewCellStyle4.ForeColor = System.Drawing.Color.Crimson
+        DataGridViewCellStyle4.SelectionBackColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle4.SelectionForeColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
+        Me.dg1.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle4
         Me.dg1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        DataGridViewCellStyle26.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle26.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle26.Font = New System.Drawing.Font("Times New Roman", 12.0!)
-        DataGridViewCellStyle26.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle26.SelectionBackColor = System.Drawing.Color.DarkGray
-        DataGridViewCellStyle26.SelectionForeColor = System.Drawing.Color.Maroon
-        DataGridViewCellStyle26.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
-        Me.dg1.DefaultCellStyle = DataGridViewCellStyle26
+        DataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
+        DataGridViewCellStyle5.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle5.Font = New System.Drawing.Font("Times New Roman", 12.0!)
+        DataGridViewCellStyle5.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle5.SelectionBackColor = System.Drawing.Color.DarkGray
+        DataGridViewCellStyle5.SelectionForeColor = System.Drawing.Color.Maroon
+        DataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
+        Me.dg1.DefaultCellStyle = DataGridViewCellStyle5
         Me.dg1.EnableHeadersVisualStyles = False
         Me.dg1.GridColor = System.Drawing.Color.Gray
         Me.dg1.Location = New System.Drawing.Point(12, 185)
@@ -826,11 +826,11 @@ Partial Class Purchase
         Me.dg1.Name = "dg1"
         Me.dg1.ReadOnly = True
         Me.dg1.RowHeadersVisible = False
-        DataGridViewCellStyle27.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        DataGridViewCellStyle27.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle27.SelectionBackColor = System.Drawing.Color.DarkGray
-        DataGridViewCellStyle27.SelectionForeColor = System.Drawing.Color.Maroon
-        Me.dg1.RowsDefaultCellStyle = DataGridViewCellStyle27
+        DataGridViewCellStyle6.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        DataGridViewCellStyle6.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.DarkGray
+        DataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.Maroon
+        Me.dg1.RowsDefaultCellStyle = DataGridViewCellStyle6
         Me.dg1.ScrollBars = System.Windows.Forms.ScrollBars.Vertical
         Me.dg1.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
         Me.dg1.Size = New System.Drawing.Size(1168, 267)
@@ -974,13 +974,13 @@ Partial Class Purchase
         Me.cbPer.BackColor = System.Drawing.Color.GhostWhite
         Me.cbPer.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
         Me.cbPer.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.cbPer.Font = New System.Drawing.Font("Times New Roman", 10.0!)
+        Me.cbPer.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.cbPer.ForeColor = System.Drawing.Color.Black
         Me.cbPer.FormattingEnabled = True
         Me.cbPer.Items.AddRange(New Object() {"Nug", "Kg", "5 Kg", "10 kg", "20 Kg", "40 Kg", "41 Kg", "42 Kg", "50 Kg", "51 Kg", "51.700 Kg", "52.200 Kg", "52.300 Kg", "52.500 Kg", "53 Kg", "80 Kg", "Qntl", "Crate"})
         Me.cbPer.Location = New System.Drawing.Point(902, 161)
         Me.cbPer.Name = "cbPer"
-        Me.cbPer.Size = New System.Drawing.Size(118, 23)
+        Me.cbPer.Size = New System.Drawing.Size(118, 27)
         Me.cbPer.TabIndex = 13
         '
         'Label16
@@ -1091,24 +1091,24 @@ Partial Class Purchase
         Me.dgItemPurchase.BackgroundColor = System.Drawing.Color.GhostWhite
         Me.dgItemPurchase.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None
         Me.dgItemPurchase.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.[Single]
-        DataGridViewCellStyle28.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter
-        DataGridViewCellStyle28.BackColor = System.Drawing.Color.Crimson
-        DataGridViewCellStyle28.Font = New System.Drawing.Font("Times New Roman", 10.0!)
-        DataGridViewCellStyle28.ForeColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle28.SelectionBackColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle28.SelectionForeColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle28.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
-        Me.dgItemPurchase.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle28
+        DataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter
+        DataGridViewCellStyle7.BackColor = System.Drawing.Color.Crimson
+        DataGridViewCellStyle7.Font = New System.Drawing.Font("Times New Roman", 10.0!)
+        DataGridViewCellStyle7.ForeColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle7.SelectionBackColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle7.SelectionForeColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
+        Me.dgItemPurchase.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle7
         Me.dgItemPurchase.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         Me.dgItemPurchase.ColumnHeadersVisible = False
-        DataGridViewCellStyle29.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle29.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle29.Font = New System.Drawing.Font("Times New Roman", 12.0!)
-        DataGridViewCellStyle29.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle29.SelectionBackColor = System.Drawing.Color.LightGray
-        DataGridViewCellStyle29.SelectionForeColor = System.Drawing.Color.Maroon
-        DataGridViewCellStyle29.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
-        Me.dgItemPurchase.DefaultCellStyle = DataGridViewCellStyle29
+        DataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
+        DataGridViewCellStyle8.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle8.Font = New System.Drawing.Font("Times New Roman", 12.0!)
+        DataGridViewCellStyle8.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.LightGray
+        DataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.Maroon
+        DataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
+        Me.dgItemPurchase.DefaultCellStyle = DataGridViewCellStyle8
         Me.dgItemPurchase.EnableHeadersVisualStyles = False
         Me.dgItemPurchase.GridColor = System.Drawing.Color.Gray
         Me.dgItemPurchase.Location = New System.Drawing.Point(12, 185)
@@ -1116,8 +1116,8 @@ Partial Class Purchase
         Me.dgItemPurchase.Name = "dgItemPurchase"
         Me.dgItemPurchase.ReadOnly = True
         Me.dgItemPurchase.RowHeadersVisible = False
-        DataGridViewCellStyle30.ForeColor = System.Drawing.Color.Black
-        Me.dgItemPurchase.RowsDefaultCellStyle = DataGridViewCellStyle30
+        DataGridViewCellStyle9.ForeColor = System.Drawing.Color.Black
+        Me.dgItemPurchase.RowsDefaultCellStyle = DataGridViewCellStyle9
         Me.dgItemPurchase.ScrollBars = System.Windows.Forms.ScrollBars.None
         Me.dgItemPurchase.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
         Me.dgItemPurchase.Size = New System.Drawing.Size(354, 242)
@@ -1145,24 +1145,24 @@ Partial Class Purchase
         Me.DgAccountSearch.BackgroundColor = System.Drawing.Color.GhostWhite
         Me.DgAccountSearch.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None
         Me.DgAccountSearch.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.[Single]
-        DataGridViewCellStyle31.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter
-        DataGridViewCellStyle31.BackColor = System.Drawing.Color.Crimson
-        DataGridViewCellStyle31.Font = New System.Drawing.Font("Times New Roman", 12.0!)
-        DataGridViewCellStyle31.ForeColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle31.SelectionBackColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle31.SelectionForeColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle31.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
-        Me.DgAccountSearch.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle31
+        DataGridViewCellStyle10.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter
+        DataGridViewCellStyle10.BackColor = System.Drawing.Color.Crimson
+        DataGridViewCellStyle10.Font = New System.Drawing.Font("Times New Roman", 12.0!)
+        DataGridViewCellStyle10.ForeColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle10.SelectionBackColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle10.SelectionForeColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle10.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
+        Me.DgAccountSearch.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle10
         Me.DgAccountSearch.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         Me.DgAccountSearch.ColumnHeadersVisible = False
-        DataGridViewCellStyle32.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle32.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle32.Font = New System.Drawing.Font("Times New Roman", 12.0!)
-        DataGridViewCellStyle32.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle32.SelectionBackColor = System.Drawing.Color.LightGray
-        DataGridViewCellStyle32.SelectionForeColor = System.Drawing.Color.Maroon
-        DataGridViewCellStyle32.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
-        Me.DgAccountSearch.DefaultCellStyle = DataGridViewCellStyle32
+        DataGridViewCellStyle11.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
+        DataGridViewCellStyle11.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle11.Font = New System.Drawing.Font("Times New Roman", 12.0!)
+        DataGridViewCellStyle11.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle11.SelectionBackColor = System.Drawing.Color.LightGray
+        DataGridViewCellStyle11.SelectionForeColor = System.Drawing.Color.Maroon
+        DataGridViewCellStyle11.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
+        Me.DgAccountSearch.DefaultCellStyle = DataGridViewCellStyle11
         Me.DgAccountSearch.EnableHeadersVisualStyles = False
         Me.DgAccountSearch.GridColor = System.Drawing.Color.Gray
         Me.DgAccountSearch.Location = New System.Drawing.Point(490, 132)
@@ -1170,8 +1170,8 @@ Partial Class Purchase
         Me.DgAccountSearch.Name = "DgAccountSearch"
         Me.DgAccountSearch.ReadOnly = True
         Me.DgAccountSearch.RowHeadersVisible = False
-        DataGridViewCellStyle33.ForeColor = System.Drawing.Color.Black
-        Me.DgAccountSearch.RowsDefaultCellStyle = DataGridViewCellStyle33
+        DataGridViewCellStyle12.ForeColor = System.Drawing.Color.Black
+        Me.DgAccountSearch.RowsDefaultCellStyle = DataGridViewCellStyle12
         Me.DgAccountSearch.ScrollBars = System.Windows.Forms.ScrollBars.None
         Me.DgAccountSearch.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
         Me.DgAccountSearch.Size = New System.Drawing.Size(282, 223)
@@ -1199,24 +1199,24 @@ Partial Class Purchase
         Me.dgStore.BackgroundColor = System.Drawing.Color.GhostWhite
         Me.dgStore.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None
         Me.dgStore.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.[Single]
-        DataGridViewCellStyle34.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter
-        DataGridViewCellStyle34.BackColor = System.Drawing.Color.Crimson
-        DataGridViewCellStyle34.Font = New System.Drawing.Font("Times New Roman", 10.0!)
-        DataGridViewCellStyle34.ForeColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle34.SelectionBackColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle34.SelectionForeColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle34.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
-        Me.dgStore.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle34
+        DataGridViewCellStyle13.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter
+        DataGridViewCellStyle13.BackColor = System.Drawing.Color.Crimson
+        DataGridViewCellStyle13.Font = New System.Drawing.Font("Times New Roman", 10.0!)
+        DataGridViewCellStyle13.ForeColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle13.SelectionBackColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle13.SelectionForeColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle13.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
+        Me.dgStore.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle13
         Me.dgStore.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         Me.dgStore.ColumnHeadersVisible = False
-        DataGridViewCellStyle35.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle35.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle35.Font = New System.Drawing.Font("Times New Roman", 12.0!)
-        DataGridViewCellStyle35.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle35.SelectionBackColor = System.Drawing.Color.DarkTurquoise
-        DataGridViewCellStyle35.SelectionForeColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle35.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
-        Me.dgStore.DefaultCellStyle = DataGridViewCellStyle35
+        DataGridViewCellStyle14.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
+        DataGridViewCellStyle14.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle14.Font = New System.Drawing.Font("Times New Roman", 12.0!)
+        DataGridViewCellStyle14.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle14.SelectionBackColor = System.Drawing.Color.DarkTurquoise
+        DataGridViewCellStyle14.SelectionForeColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle14.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
+        Me.dgStore.DefaultCellStyle = DataGridViewCellStyle14
         Me.dgStore.EnableHeadersVisualStyles = False
         Me.dgStore.GridColor = System.Drawing.Color.Gray
         Me.dgStore.Location = New System.Drawing.Point(771, 132)
@@ -1224,8 +1224,8 @@ Partial Class Purchase
         Me.dgStore.Name = "dgStore"
         Me.dgStore.ReadOnly = True
         Me.dgStore.RowHeadersVisible = False
-        DataGridViewCellStyle36.ForeColor = System.Drawing.Color.Black
-        Me.dgStore.RowsDefaultCellStyle = DataGridViewCellStyle36
+        DataGridViewCellStyle15.ForeColor = System.Drawing.Color.Black
+        Me.dgStore.RowsDefaultCellStyle = DataGridViewCellStyle15
         Me.dgStore.ScrollBars = System.Windows.Forms.ScrollBars.None
         Me.dgStore.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
         Me.dgStore.Size = New System.Drawing.Size(157, 85)
@@ -1253,24 +1253,24 @@ Partial Class Purchase
         Me.dgCharges.BackgroundColor = System.Drawing.Color.GhostWhite
         Me.dgCharges.CellBorderStyle = System.Windows.Forms.DataGridViewCellBorderStyle.None
         Me.dgCharges.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.[Single]
-        DataGridViewCellStyle37.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle37.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle37.Font = New System.Drawing.Font("Times New Roman", 12.0!)
-        DataGridViewCellStyle37.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle37.SelectionBackColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle37.SelectionForeColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle37.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
-        Me.dgCharges.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle37
+        DataGridViewCellStyle16.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
+        DataGridViewCellStyle16.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle16.Font = New System.Drawing.Font("Times New Roman", 12.0!)
+        DataGridViewCellStyle16.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle16.SelectionBackColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle16.SelectionForeColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle16.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
+        Me.dgCharges.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle16
         Me.dgCharges.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
         Me.dgCharges.ColumnHeadersVisible = False
-        DataGridViewCellStyle38.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle38.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle38.Font = New System.Drawing.Font("Times New Roman", 12.0!)
-        DataGridViewCellStyle38.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle38.SelectionBackColor = System.Drawing.Color.DarkTurquoise
-        DataGridViewCellStyle38.SelectionForeColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle38.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
-        Me.dgCharges.DefaultCellStyle = DataGridViewCellStyle38
+        DataGridViewCellStyle17.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
+        DataGridViewCellStyle17.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle17.Font = New System.Drawing.Font("Times New Roman", 12.0!)
+        DataGridViewCellStyle17.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle17.SelectionBackColor = System.Drawing.Color.DarkTurquoise
+        DataGridViewCellStyle17.SelectionForeColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle17.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
+        Me.dgCharges.DefaultCellStyle = DataGridViewCellStyle17
         Me.dgCharges.EnableHeadersVisualStyles = False
         Me.dgCharges.GridColor = System.Drawing.Color.Gray
         Me.dgCharges.Location = New System.Drawing.Point(11, 504)
@@ -1278,10 +1278,10 @@ Partial Class Purchase
         Me.dgCharges.Name = "dgCharges"
         Me.dgCharges.ReadOnly = True
         Me.dgCharges.RowHeadersVisible = False
-        DataGridViewCellStyle39.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        DataGridViewCellStyle39.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle39.SelectionBackColor = System.Drawing.Color.DarkTurquoise
-        Me.dgCharges.RowsDefaultCellStyle = DataGridViewCellStyle39
+        DataGridViewCellStyle18.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        DataGridViewCellStyle18.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle18.SelectionBackColor = System.Drawing.Color.DarkTurquoise
+        Me.dgCharges.RowsDefaultCellStyle = DataGridViewCellStyle18
         Me.dgCharges.ScrollBars = System.Windows.Forms.ScrollBars.None
         Me.dgCharges.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
         Me.dgCharges.Size = New System.Drawing.Size(274, 120)
@@ -1668,23 +1668,23 @@ Partial Class Purchase
         Me.dg3.AllowUserToResizeRows = False
         Me.dg3.BackgroundColor = System.Drawing.Color.GhostWhite
         Me.dg3.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.[Single]
-        DataGridViewCellStyle40.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter
-        DataGridViewCellStyle40.BackColor = System.Drawing.Color.Crimson
-        DataGridViewCellStyle40.Font = New System.Drawing.Font("Times New Roman", 10.0!)
-        DataGridViewCellStyle40.ForeColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle40.SelectionBackColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle40.SelectionForeColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle40.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
-        Me.dg3.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle40
+        DataGridViewCellStyle19.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter
+        DataGridViewCellStyle19.BackColor = System.Drawing.Color.Crimson
+        DataGridViewCellStyle19.Font = New System.Drawing.Font("Times New Roman", 10.0!)
+        DataGridViewCellStyle19.ForeColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle19.SelectionBackColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle19.SelectionForeColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle19.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
+        Me.dg3.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle19
         Me.dg3.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        DataGridViewCellStyle41.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle41.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle41.Font = New System.Drawing.Font("Times New Roman", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(204, Byte))
-        DataGridViewCellStyle41.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle41.SelectionBackColor = System.Drawing.Color.DarkTurquoise
-        DataGridViewCellStyle41.SelectionForeColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle41.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
-        Me.dg3.DefaultCellStyle = DataGridViewCellStyle41
+        DataGridViewCellStyle20.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
+        DataGridViewCellStyle20.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle20.Font = New System.Drawing.Font("Times New Roman", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(204, Byte))
+        DataGridViewCellStyle20.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle20.SelectionBackColor = System.Drawing.Color.DarkTurquoise
+        DataGridViewCellStyle20.SelectionForeColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle20.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
+        Me.dg3.DefaultCellStyle = DataGridViewCellStyle20
         Me.dg3.EnableHeadersVisualStyles = False
         Me.dg3.GridColor = System.Drawing.Color.Gray
         Me.dg3.Location = New System.Drawing.Point(0, 25)
@@ -1692,8 +1692,8 @@ Partial Class Purchase
         Me.dg3.Name = "dg3"
         Me.dg3.ReadOnly = True
         Me.dg3.RowHeadersVisible = False
-        DataGridViewCellStyle42.ForeColor = System.Drawing.Color.Black
-        Me.dg3.RowsDefaultCellStyle = DataGridViewCellStyle42
+        DataGridViewCellStyle21.ForeColor = System.Drawing.Color.Black
+        Me.dg3.RowsDefaultCellStyle = DataGridViewCellStyle21
         Me.dg3.ScrollBars = System.Windows.Forms.ScrollBars.Vertical
         Me.dg3.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
         Me.dg3.Size = New System.Drawing.Size(1168, 263)
@@ -1785,20 +1785,6 @@ Partial Class Purchase
         Me.lblSim.Text = "Select SIM"
         Me.lblSim.TextAlign = System.Drawing.ContentAlignment.MiddleCenter
         Me.lblSim.Visible = False
-        '
-        'cbSim
-        '
-        Me.cbSim.BackColor = System.Drawing.Color.GhostWhite
-        Me.cbSim.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
-        Me.cbSim.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.cbSim.Font = New System.Drawing.Font("Times New Roman", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(204, Byte))
-        Me.cbSim.ForeColor = System.Drawing.Color.Black
-        Me.cbSim.FormattingEnabled = True
-        Me.cbSim.Location = New System.Drawing.Point(124, 96)
-        Me.cbSim.Name = "cbSim"
-        Me.cbSim.Size = New System.Drawing.Size(173, 23)
-        Me.cbSim.TabIndex = 91236
-        Me.cbSim.Visible = False
         '
         'Label32
         '
@@ -1935,6 +1921,20 @@ Partial Class Purchase
         Me.Button3.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Button3.UseVisualStyleBackColor = False
         '
+        'cbSim
+        '
+        Me.cbSim.BackColor = System.Drawing.Color.GhostWhite
+        Me.cbSim.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cbSim.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.cbSim.Font = New System.Drawing.Font("Times New Roman", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(204, Byte))
+        Me.cbSim.ForeColor = System.Drawing.Color.Black
+        Me.cbSim.FormattingEnabled = True
+        Me.cbSim.Location = New System.Drawing.Point(124, 96)
+        Me.cbSim.Name = "cbSim"
+        Me.cbSim.Size = New System.Drawing.Size(173, 23)
+        Me.cbSim.TabIndex = 91236
+        Me.cbSim.Visible = False
+        '
         'txtEntryDate
         '
         Me.txtEntryDate.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
@@ -1950,10 +1950,9 @@ Partial Class Purchase
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.BackColor = System.Drawing.SystemColors.Control
         Me.ClientSize = New System.Drawing.Size(1196, 653)
-        Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Sizable
         Me.Controls.Add(Me.pnlWhatsapp)
-        Me.Controls.Add(Me.txtEntryDate)
         Me.Controls.Add(Me.PnlCustomerBill)
+        Me.Controls.Add(Me.txtEntryDate)
         Me.Controls.Add(Me.lblFarmer)
         Me.Controls.Add(Me.cbFarmer)
         Me.Controls.Add(Me.lblInword)
@@ -2035,8 +2034,8 @@ Partial Class Purchase
         Me.Controls.Add(Me.Label30)
         Me.Controls.Add(Me.DgAccountSearch)
         Me.Controls.Add(Me.dgStore)
-        Me.Controls.Add(Me.dg1)
         Me.Controls.Add(Me.dtp1)
+        Me.Controls.Add(Me.dg1)
         Me.Name = "Purchase"
         Me.Text = "Purchase"
         CType(Me.Dg2, System.ComponentModel.ISupportInitialize).EndInit()

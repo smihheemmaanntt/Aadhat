@@ -38,41 +38,42 @@ Public Class CompanyList
         Dim Connectionstring As String = String.Empty
         dg1.Rows.Clear()
         Dim i As Integer = 1 ' NewCompanies
-        If txtMainPath.Text.ToUpper = ("Data").ToUpper Or txtMainPath.Text.ToUpper = "" Then
-            root = root
+        Dim configuredPath As String = If(txtMainPath.Text, String.Empty).Trim()
+        Dim useDefaultDataPath As Boolean = String.IsNullOrEmpty(configuredPath) OrElse
+                                            String.Equals(configuredPath, "Data", StringComparison.OrdinalIgnoreCase)
+
+        ' "Data" means only the application's default Data folder. For any
+        ' custom path, resolve relative paths from StartupPath and scan only
+        ' that folder and its descendants.
+        If useDefaultDataPath Then
+            root = Path.Combine(Application.StartupPath, "Data")
+        ElseIf Path.IsPathRooted(configuredPath) Then
+            root = Path.GetFullPath(configuredPath)
         Else
-            root = txtMainPath.Text
+            root = Path.GetFullPath(Path.Combine(Application.StartupPath, configuredPath))
         End If
 
-        Dim loadedFiles As New List(Of String)()
-        For Each sDir In Directory.GetDirectories(root, "Data", SearchOption.AllDirectories)
-            For Each FilePath In Directory.GetFiles(sDir, "*data*.db", SearchOption.AllDirectories)
-                If Not loadedFiles.Contains(FilePath.ToString().ToUpper()) Then
-                    If AddCompanyFile(FilePath.ToString(), i, Connectionstring) Then i = i + 1
-                    loadedFiles.Add(FilePath.ToString().ToUpper())
-                End If
-                '  dg1.Rows.Add("", detailedfile.Name, FilePath)
-            Next
-        Next
+        If Not Directory.Exists(root) Then Return
 
-        If txtMainPath.Text.ToUpper <> ("Data").ToUpper AndAlso Directory.Exists(root) Then
-            For Each FilePath In Directory.GetFiles(root, "*data*.db", SearchOption.AllDirectories)
-                If Not loadedFiles.Contains(FilePath.ToString().ToUpper()) Then
-                    If AddCompanyFile(FilePath.ToString(), i, Connectionstring) Then i = i + 1
-                    loadedFiles.Add(FilePath.ToString().ToUpper())
-                End If
+        Try
+            For Each filePath As String In Directory.GetFiles(root, "*.db", SearchOption.AllDirectories)
+                If AddCompanyFile(filePath, i, Connectionstring, useDefaultDataPath) Then i += 1
             Next
-        End If
+        Catch ex As UnauthorizedAccessException
+            ' A protected subfolder should not prevent listing accessible databases.
+        Catch ex As IOException
+            ' Ignore folders that become unavailable while scanning.
+        End Try
     End Sub
 
-    Private Function AddCompanyFile(ByVal filePath As String, ByVal rowIndex As Integer, ByRef connectionString As String) As Boolean
+    Private Function AddCompanyFile(ByVal filePath As String, ByVal rowIndex As Integer, ByRef connectionString As String, ByVal useDefaultDataPath As Boolean) As Boolean
         Try
             ' Keep the message queue paused until the company grid has a
             ' complete row; otherwise low-powered PCs paint partial frames.
             Dim dt As New DataTable
             Dim cmdText As String = "Select * from Company"
-            If txtMainPath.Text.ToUpper = ("Data").ToUpper Then
-                connectionString = "Data Source=|DataDirectory|" & filePath & ";Version=3;New=True;Compress=True;synchronous=ON;"
+            If useDefaultDataPath Then
+                connectionString = "Data Source=" & filePath & ";Version=3;New=True;Compress=True;synchronous=ON;"
             Else
                 connectionString = "Data Source=" & filePath & ";Version=3;New=True;Compress=True;synchronous=ON;"
             End If
@@ -1046,6 +1047,10 @@ Public Class CompanyList
         If clsFun.CheckIfColumnExists("Controls", "PreviewClose") = False Then
             clsFun.ExecNonQuery("ALTER TABLE Controls ADD COLUMN PreviewClose TEXT DEFAULT 'Yes';")
         End If
+        If clsFun.CheckIfColumnExists("Controls", "LedgerOpeningTotal") = False Then
+            clsFun.ExecNonQuery("ALTER TABLE Controls ADD COLUMN LedgerOpeningTotal TEXT DEFAULT 'No';")
+        End If
+        clsFun.ExecNonQuery("Update Controls Set LedgerOpeningTotal='No' Where ifnull(LedgerOpeningTotal,'')=''")
     End Sub
 
     Private Sub CreateOptions()

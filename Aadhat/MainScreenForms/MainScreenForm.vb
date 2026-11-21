@@ -9,7 +9,7 @@ Public Class MainScreenForm
     Private isHandlingApplicationClose As Boolean = False
 
     Public Sub New()
-        Me.SetStyle(ControlStyles.DoubleBuffer Or ControlStyles.AllPaintingInWmPaint, True)
+        Me.SetStyle(ControlStyles.OptimizedDoubleBuffer Or ControlStyles.AllPaintingInWmPaint, True)
         Me.SetStyle(ControlStyles.UserPaint, True)
         ' This call is required by the designer.
         InitializeComponent()
@@ -385,6 +385,8 @@ Public Class MainScreenForm
     Private Sub MainScreenForm_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         HotKeySettingsManager.LoadAndApply(RightDockPanel)
         HotKeySettingsManager.ApplyMenus(MenuStrip1, HotKeySettingsManager.Load(RightDockPanel))
+        AddHandler MenuStrip1.SizeChanged, AddressOf LayoutArcExpiryLabel
+        AddHandler lblARC.TextChanged, AddressOf LayoutArcExpiryLabel
         AddHotKeysTool()
         Dim fecha As Date = IO.File.GetCreationTime(Assembly.GetExecutingAssembly().Location)
         Dim version As Version = Assembly.GetExecutingAssembly().GetName().Version
@@ -407,6 +409,7 @@ Public Class MainScreenForm
         ' Use the same MDI-parent layout path as the responsive implementation's
         ' MDI reference. The designer dimensions are the scaling baseline.
         GenericResponsiveFormScaler.ApplyMdiImmediately(Me, 1827, 870)
+        LayoutArcExpiryLabel(Nothing, EventArgs.Empty)
         MainScreenPicture.MdiParent = Me
         GenericResponsiveFormScaler.Bind(MainScreenPicture)
         MainScreenPicture.Show()
@@ -421,6 +424,18 @@ Public Class MainScreenForm
 
         'If Not File.Exists(fileName) Then RegistrationToolStripMenuItem.Visible = True
         lblBuildVersion.Text = version.ToString()
+    End Sub
+
+    Private Sub LayoutArcExpiryLabel(sender As Object, e As EventArgs)
+        If lblARC Is Nothing OrElse MenuStrip1 Is Nothing Then Return
+
+        ' Keep the alert in the menu strip's unused right-hand space. Its
+        ' AutoSize width is based on the live text (which changes with expiry).
+        Dim rightEdge As Integer = MenuStrip1.ClientSize.Width - 8
+        Dim leftEdge As Integer = Math.Max(0, rightEdge - lblARC.Width)
+        lblARC.Left = leftEdge
+        lblARC.Top = Math.Max(0, (MenuStrip1.Height - lblARC.Height) \ 2)
+        lblARC.BringToFront()
     End Sub
 
     Private Sub MainScreenForm_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
@@ -678,6 +693,7 @@ Public Class MainScreenForm
     End Sub
     Private Sub OptionsToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles OptionsToolStripMenuItem.Click
         Options.MdiParent = Me
+        'Options.PrepareForDisplay()
         Options.Show()
         Options.BringToFront()
     End Sub

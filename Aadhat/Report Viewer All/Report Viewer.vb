@@ -8,7 +8,11 @@ Public Class Report_Viewer
     Dim data As String = String.Empty
     Public RptName As String
     Public reportName As String
-    Dim Rpt As New ReportDocument
+    Private Rpt As ReportDocument = Nothing
+    Private _reportSourcePending As Boolean = False
+    Private _viewerRefreshQueued As Boolean = False
+    Private _viewerRefreshRetryUsed As Boolean = False
+    Private _viewerLayoutTimer As Timer = Nothing
     Private Function GetData() As DataSet
         Dim sSql As String = "Select * from Printing"
         Dim ds As New DataSet
@@ -19,7 +23,7 @@ Public Class Report_Viewer
         RptName = reportName
         Dim crtableLogoninfo As New TableLogOnInfo
         Dim crConnectionInfo As New ConnectionInfo
-        Dim CrTables As Tables
+        Dim newReport As ReportDocument = Nothing
         Try
             If reportName Is Nothing OrElse reportName.Trim() = String.Empty Then
                 Throw New ArgumentException("Report name is empty.")
@@ -32,10 +36,11 @@ Public Class Report_Viewer
                 Exit Sub
             End If
 
-            Rpt.Load(reportPath)
+            newReport = New ReportDocument()
+            newReport.Load(reportPath)
             'Rpt.GetDefaultProperty()
             ' Rpt.PrintOptions.PaperOrientation = PaperOrientation.DefaultPaperOrientation
-            CrTables = Rpt.Database.Tables
+            Dim CrTables As Tables = newReport.Database.Tables
             For Each CrTable In CrTables
                 crtableLogoninfo = CrTable.LogOnInfo
                 crtableLogoninfo.ConnectionInfo = crConnectionInfo
@@ -50,25 +55,29 @@ Public Class Report_Viewer
             If dsCustomers.Tables("Printing").Rows.Count = 0 Then
                 Throw New InvalidOperationException("There is no data to preview for this report.")
             End If
-            Rpt.SetDataSource(dsCustomers.Tables("Printing"))
-            Rpt.SetParameterValue("CompName", compname)
-            Rpt.SetParameterValue("Mob1", Mob1)
-            Rpt.SetParameterValue("Mob2", Mob2)
-            Rpt.SetParameterValue("Address", Address)
-            Rpt.SetParameterValue("City", City)
-            Rpt.SetParameterValue("State", State)
-            Rpt.SetParameterValue("AddressHindi", AddressHindi)
-            Rpt.SetParameterValue("CityHindi", CityHindi)
-            Rpt.SetParameterValue("StateHindi", StateHindi)
-            Rpt.SetParameterValue("HindiCompanyName", compnameHindi)
+            newReport.SetDataSource(dsCustomers.Tables("Printing"))
+            newReport.SetParameterValue("CompName", compname)
+            newReport.SetParameterValue("Mob1", Mob1)
+            newReport.SetParameterValue("Mob2", Mob2)
+            newReport.SetParameterValue("Address", Address)
+            newReport.SetParameterValue("City", City)
+            newReport.SetParameterValue("State", State)
+            newReport.SetParameterValue("AddressHindi", AddressHindi)
+            newReport.SetParameterValue("CityHindi", CityHindi)
+            newReport.SetParameterValue("StateHindi", StateHindi)
+            newReport.SetParameterValue("HindiCompanyName", compnameHindi)
             ' Do not call ReportDocument.Refresh here: Crystal prompts for any
             ' report-specific parameters the application does not supply.
-            CrystalReportViewer1.ReportSource = Rpt
-            CrystalReportViewer1.ShowFirstPage()
-            CrystalReportViewer1.Refresh()
+            Dim previousReport As ReportDocument = Rpt
+            CrystalReportViewer1.ReportSource = Nothing
+            Rpt = newReport
+            _reportSourcePending = True
+            newReport = Nothing
+            If previousReport IsNot Nothing Then ReleaseReport(previousReport)
+            QueueViewerRefresh()
             ' Rpt.PrintToPrinter(1, False, 1, 1)
-            CrTables.Dispose() ': Rpt.Close()
         Catch ex As Exception
+            If newReport IsNot Nothing Then ReleaseReport(newReport)
             If ex.Message.Contains("The type initializer for 'CrystalDecisions.ReportSource.ReportSourceFactory' threw an exception.") Then
                 If MsgBox("Crystal Reports Not Install... Do you Want to Download?") = vbYes Then
                     Process.Start("https://softmanagementindia.in/release/Support.msi")
@@ -344,8 +353,8 @@ Public Class Report_Viewer
         Me.BackColor = Color.GhostWhite
         Me.FormBorderStyle = Windows.Forms.FormBorderStyle.None
         Me.KeyPreview = True
+        CrystalReportViewer1.Anchor = AnchorStyles.Top Or AnchorStyles.Bottom Or AnchorStyles.Left Or AnchorStyles.Right
         ' printReport(reportname)
-        CrystalReportViewer1.Zoom(100)
         'data = MainScreenForm.tssDbpath.Text
         'If data <> "" Then
         '    isCompanyOpen = True
@@ -387,13 +396,12 @@ Public Class Report_Viewer
     End Sub
 
     Private Sub btnRefresh_Click(sender As Object, e As EventArgs) Handles btnRefresh.Click
-        CrystalReportViewer1.ShowFirstPage()
-        CrystalReportViewer1.Refresh()
+        QueueViewerRefresh()
     End Sub
 
     Private Sub GenericResponsiveFormScaler_Load(ByVal sender As Object, ByVal e As EventArgs) Handles MyBase.Load
         GenericResponsiveFormScaler.Bind(Me)
-        ApplyViewerLayout()
+        QueueViewerRefresh()
     End Sub
 
     Private Sub ApplyViewerLayout()
@@ -423,6 +431,94 @@ Public Class Report_Viewer
     End Sub
 
     Private Sub Report_Viewer_Resize(sender As Object, e As EventArgs) Handles MyBase.Resize
-        ApplyViewerLayout()
+        QueueViewerRefresh()
+    End Sub
+
+    Private Sub Report_Viewer_Shown(sender As Object, e As EventArgs) Handles MyBase.Shown
+        QueueViewerRefresh()
+    End Sub
+
+    Private Sub QueueViewerRefresh()
+        If IsDisposed OrElse Not IsHandleCreated Then Return
+        _viewerRefreshQueued = True
+        Try
+            If _viewerLayoutTimer Is Nothing Then
+                _viewerLayoutTimer = New Timer()
+                _viewerLayoutTimer.Interval = 180
+                AddHandler _viewerLayoutTimer.Tick, AddressOf ViewerLayoutTimer_Tick
+            End If
+            _viewerLayoutTimer.Stop()
+            _viewerLayoutTimer.Start()
+        Catch
+            _viewerRefreshQueued = False
+        End Try
+    End Sub
+
+    Private Sub ViewerLayoutTimer_Tick(sender As Object, e As EventArgs)
+        If _viewerLayoutTimer IsNot Nothing Then _viewerLayoutTimer.Stop()
+        _viewerRefreshQueued = False
+        ApplyViewerLayoutAndRefresh()
+    End Sub
+
+    Private Sub ApplyViewerLayoutAndRefresh()
+        _viewerRefreshQueued = False
+        If IsDisposed OrElse Not IsHandleCreated OrElse Not Visible Then Return
+        Try
+            ApplyViewerLayout()
+            If Rpt IsNot Nothing AndAlso _reportSourcePending Then
+                ' Bind only after the final viewport bounds are applied. This
+                ' makes Crystal create a fresh page surface at the top instead
+                ' of retaining a stale scroll offset from the previous layout.
+                CrystalReportViewer1.ReportSource = Rpt
+                _reportSourcePending = False
+                CrystalReportViewer1.Zoom(100)
+                CrystalReportViewer1.ShowFirstPage()
+            End If
+            If Rpt IsNot Nothing AndAlso CrystalReportViewer1.ReportSource IsNot Nothing Then
+                CrystalReportViewer1.Refresh()
+            End If
+            _viewerRefreshRetryUsed = False
+        Catch ex As ArgumentException
+            ' Crystal's native viewer can attempt to paint while a resize is
+            ' still being committed. Queue one layout pass after that paint.
+            If Not _viewerRefreshRetryUsed Then
+                _viewerRefreshRetryUsed = True
+                QueueViewerRefresh()
+            Else
+                MsgBox("Report preview could not be rendered. Please refresh the report." & vbCrLf & ex.Message,
+                       MsgBoxStyle.Exclamation, "Report Preview")
+            End If
+        Catch ex As Exception
+            MsgBox("Report view could not be refreshed." & vbCrLf & ex.Message, MsgBoxStyle.Exclamation, "Report Preview")
+        End Try
+    End Sub
+
+    Private Shared Sub ReleaseReport(ByVal report As ReportDocument)
+        If report Is Nothing Then Return
+        Try
+            report.Close()
+        Catch
+        End Try
+        Try
+            report.Dispose()
+        Catch
+        End Try
+    End Sub
+
+    Private Sub Report_Viewer_FormClosed(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
+        If _viewerLayoutTimer IsNot Nothing Then
+            _viewerLayoutTimer.Stop()
+            RemoveHandler _viewerLayoutTimer.Tick, AddressOf ViewerLayoutTimer_Tick
+            _viewerLayoutTimer.Dispose()
+            _viewerLayoutTimer = Nothing
+        End If
+        Try
+            CrystalReportViewer1.ReportSource = Nothing
+        Catch
+        End Try
+        If Rpt IsNot Nothing Then
+            ReleaseReport(Rpt)
+            Rpt = Nothing
+        End If
     End Sub
 End Class

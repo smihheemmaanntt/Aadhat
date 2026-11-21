@@ -514,7 +514,7 @@ Public Class Super_Sale
         lbltotCom.Text = Format(0, "0.00") : lblTotMandi.Text = Format(0, "0.00")
         lblTotRdf.Text = Format(0, "0.00") : lblTotLabour.Text = Format(0, "0.00")
         lblTotBardana.Text = Format(0, "0.00")
-        If dg1.Rows.Count > 9 Then dg1.Columns(10).Width = 109 Else dg1.Columns(10).Width = 129
+        ApplyTotalColumnWidthForCurrentGrid()
         Dim i As Integer
         For i = 0 To dg1.Rows.Count - 1
             txtTotalNug.Text = Format(Val(txtTotalNug.Text) + Val(dg1.Rows(i).Cells(4).Value), "0.00")
@@ -607,6 +607,29 @@ Public Class Super_Sale
             If Val(clsFun.ExecScalarStr(" Select WeightPerNug FROM Items WHERE ID='" & Val(txtItemID.Text) & "'")) > 0 Then
                 txtWeight.Text = Val(clsFun.ExecScalarStr(" Select WeightPerNug FROM Items WHERE ID='" & Val(txtItemID.Text) & "'")) * Val(txtNug.Text)
             End If
+        End If
+    End Sub
+
+    Private Sub ApplyTotalColumnWidthForCurrentGrid()
+        If dg1 Is Nothing OrElse dg1.Columns.Count <= 10 Then Return
+
+        Dim hasVerticalOverflow As Boolean = False
+        If dg1.IsHandleCreated Then
+            hasVerticalOverflow = dg1.Rows.Count > dg1.DisplayedRowCount(False)
+        End If
+
+        Dim designWidth As Integer = If(hasVerticalOverflow, 109, 129)
+        Dim horizontalScale As Double = 1.0R
+        If dg1.Columns.Count > 9 AndAlso dg1.Columns(9).Width > 0 Then
+            ' Column 9 keeps its designer width of 129. Use its current scaled
+            ' width as the ratio source so navigation never re-scales the whole
+            ' grid or applies a cumulative form-width ratio to the Total column.
+            horizontalScale = CDbl(dg1.Columns(9).Width) / 129.0R
+        End If
+
+        Dim responsiveWidth As Integer = Math.Max(1, CInt(Math.Round(designWidth * horizontalScale)))
+        If dg1.Columns(10).Width <> responsiveWidth Then
+            dg1.Columns(10).Width = responsiveWidth
         End If
     End Sub
 
@@ -1018,7 +1041,6 @@ Public Class Super_Sale
     End Sub
     Private Sub FootertextClear()
         dg1.Rows.Clear() : Dg2.Rows.Clear()
-        If dg1.Rows.Count > 9 Then dg1.Columns(10).Width = 109 Else dg1.Columns(10).Width = 129
         txtAccountID.Text = "" : txtSallerBasicTotal.Clear()
         txtAccount.Text = "" : txtTotalNug.Text = ""
         txtbasicTotal.Text = "" : txttotalWeight.Text = ""
@@ -1232,32 +1254,33 @@ Public Class Super_Sale
     End Sub
     Private Sub LegerSeller()
         Dim FastQuery As String = String.Empty
+        Dim batchRows As Integer = 0
         Dim RemarkHindi As String = String.Empty
         Dim sql As String = String.Empty
         Dim PostingID As Integer = Val(SaveLookup("Select PostingID From Accounts Where ID='" & Val(txtAccountID.Text) & "'"))
         Dim PostingName As String = SaveLookup("Select PostingAcName From Accounts Where ID='" & Val(txtAccountID.Text) & "'")
         If Val(txtSallerBasicTotal.Text) > 0 Then ''Manual Beejak Account Fixed
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 46 & ",'" & SaveLookup("Select AccountName from Accounts where Id=46") & "','" & Val(txtSallerBasicTotal.Text) & "', 'D', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' "
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 46 & ",'" & SaveLookup("Select AccountName from Accounts where Id=46") & "','" & Val(txtSallerBasicTotal.Text) & "', 'D', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' ", False)
         End If
         If Val(SaveLookup("Select PostingID From Accounts Where ID='" & Val(txtAccountID.Text) & "'")) <> 0 Then
             If Val(txtsallerTotal.Text) > 0 Then ''Account 
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(PostingID) & ",'" & PostingName & "','" & Val(txtsallerTotal.Text) & "', 'C', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' "
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(PostingID) & ",'" & PostingName & "','" & Val(txtsallerTotal.Text) & "', 'C', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' ", False)
             Else
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(PostingID) & ",'" & PostingName & "','" & Math.Abs(Val(txtsallerTotal.Text)) & "', 'D', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' "
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(PostingID) & ",'" & PostingName & "','" & Math.Abs(Val(txtsallerTotal.Text)) & "', 'D', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' ", False)
             End If
         Else
             If Val(txtsallerTotal.Text) > 0 Then ''Account 
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(txtAccountID.Text) & ",'" & txtAccount.Text & "','" & Val(txtsallerTotal.Text) & "', 'C', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' "
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(txtAccountID.Text) & ",'" & txtAccount.Text & "','" & Val(txtsallerTotal.Text) & "', 'C', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' ", False)
             Else
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(txtAccountID.Text) & ",'" & txtAccount.Text & "','" & Math.Abs(Val(txtsallerTotal.Text)) & "', 'D', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' "
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(txtAccountID.Text) & ",'" & txtAccount.Text & "','" & Math.Abs(Val(txtsallerTotal.Text)) & "', 'D', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' ", False)
             End If
         End If
 
         If Val(txtRoff.Text) <> 0 Then ''Account 
             If Val(txtRoff.Text) < 0 Then
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 42 & ",'" & SaveLookup("Select AccountName from Accounts where Id=42") & "'," & Math.Abs(Val(txtRoff.Text)) & ",'C' ,'" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','" & txtAccount.Text & "','" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "' "
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 42 & ",'" & SaveLookup("Select AccountName from Accounts where Id=42") & "'," & Math.Abs(Val(txtRoff.Text)) & ",'C' ,'" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','" & txtAccount.Text & "','" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "' ", False)
             Else
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 42 & ",'" & SaveLookup("Select AccountName from Accounts where Id=42") & "'," & Val(txtRoff.Text) & ",'D' ,'" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','" & txtAccount.Text & "','" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "' "
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 42 & ",'" & SaveLookup("Select AccountName from Accounts where Id=42") & "'," & Val(txtRoff.Text) & ",'D' ,'" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','" & txtAccount.Text & "','" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "' ", False)
             End If
         End If
         Dim isDiff As String = SaveLookup("Select sendDiff From Controls")
@@ -1265,15 +1288,14 @@ Public Class Super_Sale
             Dim diff As Decimal = Val(txtsallerTotal.Text) - Val(txtTotalNetAmount.Text)
             If diff = 0 Then Exit Sub
             If Val(diff) < 0 Then
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 56 & ",'" & SaveLookup("Select AccountName from Accounts where Id=56") & "'," & Math.Abs(Val(diff)) & ",'D' ,'" & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & "','" & txtAccount.Text & "','" & RemarkHindi & "' "
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 38 & ",'" & SaveLookup("Select AccountName from Accounts where Id=38") & "'," & Math.Abs(Val(diff)) & ",'C' ,'" & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & "','" & txtAccount.Text & "','" & RemarkHindi & "' "
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 56 & ",'" & SaveLookup("Select AccountName from Accounts where Id=56") & "'," & Math.Abs(Val(diff)) & ",'D' ,'" & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & "','" & txtAccount.Text & "','" & RemarkHindi & "' ", False)
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 38 & ",'" & SaveLookup("Select AccountName from Accounts where Id=38") & "'," & Math.Abs(Val(diff)) & ",'C' ,'" & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & "','" & txtAccount.Text & "','" & RemarkHindi & "' ", False)
             Else
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 56 & ",'" & SaveLookup("Select AccountName from Accounts where Id=56") & "'," & Math.Abs(Val(diff)) & ",'C' ,'" & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & "','" & txtAccount.Text & "','" & RemarkHindi & "' "
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 38 & ",'" & SaveLookup("Select AccountName from Accounts where Id=38") & "'," & Math.Abs(Val(diff)) & ",'D' ,'" & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & "','" & txtAccount.Text & "','" & RemarkHindi & "' "
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 56 & ",'" & SaveLookup("Select AccountName from Accounts where Id=56") & "'," & Math.Abs(Val(diff)) & ",'C' ,'" & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & "','" & txtAccount.Text & "','" & RemarkHindi & "' ", False)
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 38 & ",'" & SaveLookup("Select AccountName from Accounts where Id=38") & "'," & Math.Abs(Val(diff)) & ",'D' ,'" & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & "','" & txtAccount.Text & "','" & RemarkHindi & "' ", False)
             End If
         End If
-        If FastQuery = "" Then Exit Sub
-        clsFun.FastLedger(FastQuery)
+        FlushSaleLedgerBatch(FastQuery, batchRows, False)
         clsFun.ExecNonQuery("Update Ledger SET POstingID=" & Val(txtAccountID.Text) & ",PostingAccount='" & txtAccount.Text & "' Where VourchersID=" & Val(txtid.Text) & " and AccountID=" & Val(PostingID) & " ")
     End Sub
 
@@ -1281,18 +1303,19 @@ Public Class Super_Sale
         Dim RemarkHindi As String = String.Empty
         If Val(OrgID) = 0 Then Exit Sub
         Dim FastQuery As String = String.Empty
+        Dim batchRows As Integer = 0
         Dim sql As String = String.Empty
         If Val(txtSallerBasicTotal.Text) > 0 Then ''Manual Beejak Account Fixed
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 46 & ",'" & SaveLookup("Select AccountName from Accounts where Id=46") & "','" & Val(txtSallerBasicTotal.Text) & "','D','" & Val(ServerTag) & "','" & Val(OrgID) & "', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' "
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 46 & ",'" & SaveLookup("Select AccountName from Accounts where Id=46") & "','" & Val(txtSallerBasicTotal.Text) & "','D','" & Val(ServerTag) & "','" & Val(OrgID) & "', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' ", True)
         End If
         If Val(txtsallerTotal.Text) > 0 Then ''Account 
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(txtAccountID.Text) & ",'" & txtAccount.Text & "','" & Val(txtsallerTotal.Text) & "', 'C','" & Val(ServerTag) & "','" & Val(OrgID) & "', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' "
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(txtAccountID.Text) & ",'" & txtAccount.Text & "','" & Val(txtsallerTotal.Text) & "', 'C','" & Val(ServerTag) & "','" & Val(OrgID) & "', '" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','','' ", True)
         End If
         If Val(txtRoff.Text) <> 0 Then ''Account 
             If Val(txtRoff.Text) < 0 Then
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 42 & ",'" & SaveLookup("Select AccountName from Accounts where Id=42") & "'," & Math.Abs(Val(txtRoff.Text)) & ",'C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','" & txtAccount.Text & "','" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "' "
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 42 & ",'" & SaveLookup("Select AccountName from Accounts where Id=42") & "'," & Math.Abs(Val(txtRoff.Text)) & ",'C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','" & txtAccount.Text & "','" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "' ", True)
             Else
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 42 & ",'" & SaveLookup("Select AccountName from Accounts where Id=42") & "'," & Val(txtRoff.Text) & ",'D','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','" & txtAccount.Text & "','" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "' "
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 42 & ",'" & SaveLookup("Select AccountName from Accounts where Id=42") & "'," & Val(txtRoff.Text) & ",'D','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "','" & txtAccount.Text & "','" & "Voucher No.:" & txtVoucherNo.Text & " : " & txtAccount.Text & " Value : " & txtsallerTotal.Text & "' ", True)
             End If
         End If
         Dim isDiff As String = SaveLookup("Select sendDiff From Controls")
@@ -1300,25 +1323,53 @@ Public Class Super_Sale
             Dim diff As Decimal = Val(txtSallerBasicTotal.Text) - Val(txtbasicTotal.Text)
             If diff <> 0 Then Exit Sub
             If Val(diff) < 0 Then
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 56 & ",'" & SaveLookup("Select AccountName from Accounts where Id=56") & "'," & Math.Abs(Val(diff)) & ",'D','" & Val(ServerTag) & "','" & Val(OrgID) & "'," & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & ",'" & txtAccount.Text & "','" & RemarkHindi & "' "
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 38 & ",'" & SaveLookup("Select AccountName from Accounts where Id=38") & "'," & Math.Abs(Val(diff)) & ",'C' ,'" & Val(ServerTag) & "','" & Val(OrgID) & "'," & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & ",'" & txtAccount.Text & "','" & RemarkHindi & "' "
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 56 & ",'" & SaveLookup("Select AccountName from Accounts where Id=56") & "'," & Math.Abs(Val(diff)) & ",'D','" & Val(ServerTag) & "','" & Val(OrgID) & "'," & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & ",'" & txtAccount.Text & "','" & RemarkHindi & "' ", True)
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 38 & ",'" & SaveLookup("Select AccountName from Accounts where Id=38") & "'," & Math.Abs(Val(diff)) & ",'C' ,'" & Val(ServerTag) & "','" & Val(OrgID) & "'," & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & ",'" & txtAccount.Text & "','" & RemarkHindi & "' ", True)
 
             Else
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 56 & ",'" & SaveLookup("Select AccountName from Accounts where Id=56") & "'," & Math.Abs(Val(diff)) & ",'C','" & Val(ServerTag) & "','" & Val(OrgID) & "'," & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & ",'" & txtAccount.Text & "','" & RemarkHindi & "' "
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 38 & ",'" & SaveLookup("Select AccountName from Accounts where Id=38") & "'," & Math.Abs(Val(diff)) & ",'D','" & Val(ServerTag) & "','" & Val(OrgID) & "'," & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & ",'" & txtAccount.Text & "','" & RemarkHindi & "' "
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 56 & ",'" & SaveLookup("Select AccountName from Accounts where Id=56") & "'," & Math.Abs(Val(diff)) & ",'C','" & Val(ServerTag) & "','" & Val(OrgID) & "'," & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & ",'" & txtAccount.Text & "','" & RemarkHindi & "' ", True)
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & 38 & ",'" & SaveLookup("Select AccountName from Accounts where Id=38") & "'," & Math.Abs(Val(diff)) & ",'D','" & Val(ServerTag) & "','" & Val(OrgID) & "'," & "Voucher No.:" & txtVoucherNo.Text & " : Sellout Mannual Value : " & diff & ",'" & txtAccount.Text & "','" & RemarkHindi & "' ", True)
             End If
         End If
-        If FastQuery = "" Then Exit Sub
-        ClsFunserver.FastLedger(FastQuery)
+        FlushSaleLedgerBatch(FastQuery, batchRows, True)
+    End Sub
+
+    Private Sub AppendSaleLedgerBatch(ByRef FastQuery As String, ByRef batchRows As Integer, ByVal rowQuery As String, ByVal isServer As Boolean, Optional ByVal isCrate As Boolean = False)
+        If batchRows > 0 Then
+            FastQuery &= " UNION ALL SELECT "
+        Else
+            FastQuery = " SELECT "
+        End If
+        FastQuery &= rowQuery
+        batchRows += 1
+        If batchRows >= 100 Then FlushSaleLedgerBatch(FastQuery, batchRows, isServer, isCrate)
+    End Sub
+
+    Private Sub FlushSaleLedgerBatch(ByRef FastQuery As String, ByRef batchRows As Integer, ByVal isServer As Boolean, Optional ByVal isCrate As Boolean = False)
+        If batchRows = 0 OrElse String.IsNullOrEmpty(FastQuery) Then Exit Sub
+        If isCrate Then
+            If isServer Then
+                ClsFunserver.FastCrateLedger(FastQuery)
+            Else
+                clsFun.FastCrateLedger(FastQuery)
+            End If
+        ElseIf isServer Then
+            ClsFunserver.FastLedger(FastQuery)
+        Else
+            clsFun.FastLedger(FastQuery)
+        End If
+        FastQuery = String.Empty
+        batchRows = 0
     End Sub
     Private Sub Dg1Record()
-
-        Dim FastQuery As String = String.Empty
-        Dim Sql As String = String.Empty
+        Const batchSize As Integer = 100
+        Dim batchRows As Integer = 0
+        Dim FastQuery As New StringBuilder()
         For Each row As DataGridViewRow In dg1.Rows
             With row
                 If .Cells("ColItem").Value <> "" Then
-                    FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & "'" & CDate(Me.txtEntryDate.Text).ToString("yyyy-MM-dd") & "'," & Val(txtid.Text) & ", '" & Me.Text & "'," &
+                    If batchRows > 0 Then FastQuery.Append(" UNION ALL SELECT ") Else FastQuery.Append(" SELECT ")
+                    FastQuery.Append("'" & CDate(Me.txtEntryDate.Text).ToString("yyyy-MM-dd") & "'," & Val(txtid.Text) & ", '" & Me.Text & "'," &
                              "'" & .Cells("ColCustomerID").Value & "','" & .Cells("ColParty").Value & "'," & Val(.Cells("ColItemID").Value) & "," &
                              "'" & .Cells("ColItem").Value & "'," & Val(.Cells("ColCut").Value) & ", " &
                              " '" & .Cells("ColNug").Value & "','" & Val(.Cells("ColWeight").Value) & "','" & Val(.Cells("ColPartyRate").Value) & "'," &
@@ -1329,16 +1380,26 @@ Public Class Super_Sale
                              " '" & .Cells("ColRdfPer").Value & "','" & Val(.Cells("ColRdfamt").Value) & "','" & Val(.Cells("ColTarePer").Value) & "'," &
                              " '" & .Cells("ColTareAmt").Value & "','" & Val(.Cells("ColLabourPer").Value) & "','" & Val(.Cells("ColLabourAmt").Value) & "'," &
                              " '" & .Cells("ColCrateID").Value & "','" & .Cells("ColCrateMarka").Value & "','" & Val(.Cells("ColCrateQty").Value) & "'," &
-                             "'" & .Cells("ColMaintainCrate").Value & "','" & Val(.Cells("CrateAccountID").Value) & "','" & .Cells("CrateAccountName").Value & "', '" & .Cells("AddWeight").Value & "'"
+                             "'" & .Cells("ColMaintainCrate").Value & "','" & Val(.Cells("CrateAccountID").Value) & "','" & .Cells("CrateAccountName").Value & "', '" & .Cells("AddWeight").Value & "'")
+                    batchRows += 1
+                    If batchRows = batchSize Then
+                        InsertDg1Batch(FastQuery.ToString())
+                        FastQuery.Length = 0
+                        batchRows = 0
+                    End If
                 End If
             End With
         Next
-        If FastQuery = "" Then Exit Sub
-        Sql = "insert into Transaction2(EntryDate,VoucherID,TransType,AccountID,AccountName,ItemID,ItemName,Cut,Nug,Weight, " _
+        If batchRows > 0 Then InsertDg1Batch(FastQuery.ToString())
+    End Sub
+
+    Private Sub InsertDg1Batch(FastQuery As String)
+        If FastQuery Is Nothing OrElse FastQuery.Trim() = String.Empty Then Exit Sub
+        Dim sql As String = "insert into Transaction2(EntryDate,VoucherID,TransType,AccountID,AccountName,ItemID,ItemName,Cut,Nug,Weight, " _
                         & " Rate,SRate, Per,Amount,Charges,TotalAmount,SallerAmt,CommPer,CommAmt,MPer,MAmt,RdfPer,RdfAmt," _
-                        & "Tare,TareAmt,Labour, LabourAmt,CrateID,Cratemarka,CrateQty, MaintainCrate,CrateAccountID,CrateAccountName,OnWeight) " & FastQuery & ""
+                        & "Tare,TareAmt,Labour, LabourAmt,CrateID,Cratemarka,CrateQty, MaintainCrate,CrateAccountID,CrateAccountName,OnWeight) " & FastQuery
         Try
-            clsFun.ExecNonQuery(Sql)
+            clsFun.ExecNonQuery(sql)
         Catch ex As Exception
             MsgBox(ex.Message)
             clsFun.CloseConnection()
@@ -1523,6 +1584,7 @@ Public Class Super_Sale
 
     Private Sub LedgerCustomers()
         Dim FastQuery As String = String.Empty
+        Dim batchRows As Integer = 0
         Dim SqliteEntryDate As String = CDate(txtEntryDate.Text).ToString("yyyy-MM-dd")
         Dim Remark2 As String = String.Empty : Dim RemarkHindi As String = String.Empty
         Dim MandiTax As Decimal = 0.0 : Dim CommAmt As Decimal = 0.0
@@ -1534,7 +1596,7 @@ Public Class Super_Sale
                 If .Cells("ColParty").Value <> "" Then
                     Remark2 = .Cells(1).Value & " Nug : " & .Cells(4).Value & " Weight : " & .Cells(5).Value & " On : " & .Cells(6).Value & " Per  /- " & .Cells(8).Value & ", Charges : " & .Cells(11).Value & vbCrLf
                     RemarkHindi = SaveLookup("Select OtherName From Items Where ID=" & Val(.Cells(26).Value)) & ", नग : " & .Cells(4).Value & " वजन : " & .Cells(5).Value & " भाव : " & .Cells(6).Value & "  /- " & .Cells(8).Value & ", ख़र्चे : " & .Cells(11).Value & vbCrLf
-                    FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & .Cells(27).Value & "','" & .Cells(2).Value & "','" & .Cells(10).Value & "','D','" & Remark2 & "','" & .Cells(2).Value & "','" & RemarkHindi & "'"
+                    AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & .Cells(27).Value & "','" & .Cells(2).Value & "','" & .Cells(10).Value & "','D','" & Remark2 & "','" & .Cells(2).Value & "','" & RemarkHindi & "'", False)
                     CommAmt = Val(CommAmt) + Val(.Cells(14).Value)
                     MandiTax = Val(MandiTax) + Val(.Cells(16).Value)
                     RDFAmt = Val(RDFAmt) + Val(.Cells(18).Value)
@@ -1543,36 +1605,36 @@ Public Class Super_Sale
                 End If
             End With
         Next
-        FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 29 & "','" & SaveLookup("Select AccountName from Accounts where Id=29") & "','" & Val(txtbasicTotal.Text) & "','C','" & Remark2 & "','','" & RemarkHindi & "'"
+        AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 29 & "','" & SaveLookup("Select AccountName from Accounts where Id=29") & "','" & Val(txtbasicTotal.Text) & "','C','" & Remark2 & "','','" & RemarkHindi & "'", False)
         If Val(CommAmt) > 0 Then ''Tax Tax Account
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 10 & "','" & SaveLookup("Select AccountName from Accounts where Id=10") & "','" & Val(CommAmt) & "','C','" & Remark2 & "','','" & RemarkHindi & "'"
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 10 & "','" & SaveLookup("Select AccountName from Accounts where Id=10") & "','" & Val(CommAmt) & "','C','" & Remark2 & "','','" & RemarkHindi & "'", False)
         End If
         If Val(MandiTax) > 0 Then ''Mandi Tax Account
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 30 & "','" & SaveLookup("Select AccountName from Accounts where Id=30") & "','" & Val(MandiTax) & "','C','" & Remark2 & "','','" & RemarkHindi & "'"
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 30 & "','" & SaveLookup("Select AccountName from Accounts where Id=30") & "','" & Val(MandiTax) & "','C','" & Remark2 & "','','" & RemarkHindi & "'", False)
         End If
         If Val(RDFAmt) > 0 Then ''RDF Account
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 39 & "','" & SaveLookup("Select AccountName from Accounts where Id=39") & "','" & Val(RDFAmt) & "','C','" & Remark2 & "','','" & RemarkHindi & "'"
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 39 & "','" & SaveLookup("Select AccountName from Accounts where Id=39") & "','" & Val(RDFAmt) & "','C','" & Remark2 & "','','" & RemarkHindi & "'", False)
         End If
         If Val(TareAmt) > 0 Then ''Tare Account
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 4 & "','" & SaveLookup("Select AccountName from Accounts where Id=4") & "','" & Val(TareAmt) & "','C','" & Remark2 & "','','" & RemarkHindi & "'"
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 4 & "','" & SaveLookup("Select AccountName from Accounts where Id=4") & "','" & Val(TareAmt) & "','C','" & Remark2 & "','','" & RemarkHindi & "'", False)
 
         End If
         If Val(Labouramt) > 0 Then ''Labour Account
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 23 & "','" & SaveLookup("Select AccountName from Accounts where Id=23") & "','" & Val(Labouramt) & "','C','" & Remark2 & "','','" & RemarkHindi & "'"
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 23 & "','" & SaveLookup("Select AccountName from Accounts where Id=23") & "','" & Val(Labouramt) & "','C','" & Remark2 & "','','" & RemarkHindi & "'", False)
         End If
         If Val(txtroundoff.Text) <> 0 Then ''Account 
             If Val(txtroundoff.Text) > 0 Then
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 42 & "','" & SaveLookup("Select AccountName from Accounts where Id=42") & "','" & Math.Abs(Val(txtroundoff.Text)) & "','C','" & Remark2 & "','','" & RemarkHindi & "'"
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 42 & "','" & SaveLookup("Select AccountName from Accounts where Id=42") & "','" & Math.Abs(Val(txtroundoff.Text)) & "','C','" & Remark2 & "','','" & RemarkHindi & "'", False)
             Else
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 42 & "','" & SaveLookup("Select AccountName from Accounts where Id=42") & "','" & Math.Abs(Val(txtroundoff.Text)) & "','D','" & Remark2 & "','','" & RemarkHindi & "'"
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 42 & "','" & SaveLookup("Select AccountName from Accounts where Id=42") & "','" & Math.Abs(Val(txtroundoff.Text)) & "','D','" & Remark2 & "','','" & RemarkHindi & "'", False)
             End If
         End If
-        If FastQuery = "" Then Exit Sub
-        clsFun.FastLedger(FastQuery)
+        FlushSaleLedgerBatch(FastQuery, batchRows, False)
     End Sub
     Private Sub ServerLedgerCustomers()
         If Val(OrgID) = 0 Then Exit Sub
         Dim FastQuery As String = String.Empty
+        Dim batchRows As Integer = 0
         Dim SqliteEntryDate As String = CDate(txtEntryDate.Text).ToString("yyyy-MM-dd")
         Dim Remark2 As String = String.Empty : Dim RemarkHindi As String = String.Empty
         Dim MandiTax As Decimal = 0.0 : Dim CommAmt As Decimal = 0.0
@@ -1584,7 +1646,7 @@ Public Class Super_Sale
                 If .Cells("ColParty").Value <> "" Then
                     Remark2 = .Cells(1).Value & " Nug : " & .Cells(4).Value & " Weight : " & .Cells(5).Value & " On : " & .Cells(6).Value & " Per  /- " & .Cells(8).Value & ", Charges : " & .Cells(11).Value & vbCrLf
                     RemarkHindi = SaveLookup("Select OtherName From Items Where ID=" & Val(.Cells(26).Value)) & ", नग : " & .Cells(4).Value & " वजन : " & .Cells(5).Value & " भाव : " & .Cells(6).Value & "  /- " & .Cells(8).Value & ", ख़र्चे : " & .Cells(11).Value & vbCrLf
-                    FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & .Cells(27).Value & "','" & .Cells(2).Value & "','" & .Cells(10).Value & "','D','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','" & .Cells(2).Value & "','" & RemarkHindi & "'"
+                    AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & .Cells(27).Value & "','" & .Cells(2).Value & "','" & .Cells(10).Value & "','D','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','" & .Cells(2).Value & "','" & RemarkHindi & "'", True)
                     CommAmt = Val(CommAmt) + Val(.Cells(14).Value)
                     MandiTax = Val(MandiTax) + Val(.Cells(16).Value)
                     RDFAmt = Val(RDFAmt) + Val(.Cells(18).Value)
@@ -1593,36 +1655,36 @@ Public Class Super_Sale
                 End If
             End With
         Next
-        FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 29 & "','" & SaveLookup("Select AccountName from Accounts where Id=29") & "','" & Val(txtbasicTotal.Text) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'"
+        AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 29 & "','" & SaveLookup("Select AccountName from Accounts where Id=29") & "','" & Val(txtbasicTotal.Text) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'", True)
         If Val(CommAmt) > 0 Then ''Tax Tax Account
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 10 & "','" & SaveLookup("Select AccountName from Accounts where Id=10") & "','" & Val(CommAmt) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'"
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 10 & "','" & SaveLookup("Select AccountName from Accounts where Id=10") & "','" & Val(CommAmt) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'", True)
         End If
         If Val(MandiTax) > 0 Then ''Mandi Tax Account
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 30 & "','" & SaveLookup("Select AccountName from Accounts where Id=30") & "','" & Val(MandiTax) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'"
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 30 & "','" & SaveLookup("Select AccountName from Accounts where Id=30") & "','" & Val(MandiTax) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'", True)
         End If
         If Val(RDFAmt) > 0 Then ''RDF Account
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 39 & "','" & SaveLookup("Select AccountName from Accounts where Id=39") & "','" & Val(RDFAmt) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'"
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 39 & "','" & SaveLookup("Select AccountName from Accounts where Id=39") & "','" & Val(RDFAmt) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'", True)
         End If
         If Val(TareAmt) > 0 Then ''Tare Account
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 4 & "','" & SaveLookup("Select AccountName from Accounts where Id=4") & "','" & Val(TareAmt) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'"
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 4 & "','" & SaveLookup("Select AccountName from Accounts where Id=4") & "','" & Val(TareAmt) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'", True)
 
         End If
         If Val(Labouramt) > 0 Then ''Labour Account
-            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 23 & "','" & SaveLookup("Select AccountName from Accounts where Id=23") & "','" & Val(Labouramt) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'"
+            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 23 & "','" & SaveLookup("Select AccountName from Accounts where Id=23") & "','" & Val(Labouramt) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'", True)
         End If
         If Val(txtroundoff.Text) <> 0 Then ''Account 
             If Val(txtroundoff.Text) > 0 Then
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 42 & "','" & SaveLookup("Select AccountName from Accounts where Id=42") & "','" & Math.Abs(Val(txtroundoff.Text)) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'"
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 42 & "','" & SaveLookup("Select AccountName from Accounts where Id=42") & "','" & Math.Abs(Val(txtroundoff.Text)) & "','C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'", True)
             Else
-                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 42 & "','" & SaveLookup("Select AccountName from Accounts where Id=42") & "','" & Math.Abs(Val(txtroundoff.Text)) & "','D','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'"
+                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "','" & 42 & "','" & SaveLookup("Select AccountName from Accounts where Id=42") & "','" & Math.Abs(Val(txtroundoff.Text)) & "','D','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark2 & "','','" & RemarkHindi & "'", True)
             End If
         End If
-        If FastQuery = "" Then Exit Sub
-        ClsFunserver.FastLedger(FastQuery)
+        FlushSaleLedgerBatch(FastQuery, batchRows, True)
     End Sub
     Private Sub Ledgercharges()
         Dim RemarkHindi As String = String.Empty
         Dim FastQuery As String = String.Empty
+        Dim batchRows As Integer = 0
         Dim SqliteEntryDate As String = CDate(txtEntryDate.Text).ToString("yyyy-MM-dd")
         For Each row As DataGridViewRow In Dg2.Rows
             'For Each row As DataGridViewRow In .Rows
@@ -1638,30 +1700,30 @@ Public Class Super_Sale
                         If .Cells(4).Value = "+" Then
 
                             ' clsFun.Ledger(0, Val(txtid.Text), SqliteEntryDate, Me.Text, AcID, AccName, .Cells(5).Value, "D", "Voucher No. :" & txtVoucherNo.Text & " , Vehicle No. :" & txtVehicleNo.Text & " , Account Name :" & txtAccount.Text & " , Basic Amount :" & txtbasicTotal.Text & " , Total Charges :" & txttotalCharges.Text & " , Total Amount :" & txtTotalNetAmount.Text)
-                            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'D','" & Remark & "','" & AccName & "','" & RemarkHindi & "'"
+                            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'D','" & Remark & "','" & AccName & "','" & RemarkHindi & "'", False)
                         Else
                             'clsFun.Ledger(0, Val(txtid.Text), SqliteEntryDate, Me.Text, AcID, AccName, .Cells(5).Value, "C", "Voucher No. :" & txtVoucherNo.Text & " , Vehicle No. :" & txtVehicleNo.Text & " , Account Name :" & txtAccount.Text & " , Basic Amount :" & txtbasicTotal.Text & " , Total Charges :" & txttotalCharges.Text & " , Total Amount :" & txtTotalNetAmount.Text)
-                            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'C','" & Remark & "','" & AccName & "','" & RemarkHindi & "'"
+                            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'C','" & Remark & "','" & AccName & "','" & RemarkHindi & "'", False)
                         End If
                     ElseIf SaveLookup("Select COSTON from Charges where ID='" & Val(.Cells(6).Value) & "'") = "Our Cost" Then ''our coast
                         If .Cells(4).Value = "+" Then
                             '       clsFun.Ledger(0, Val(txtid.Text), SqliteEntryDate, Me.Text, AcID, AccName, .Cells(5).Value, "D", "Voucher No. :" & txtVoucherNo.Text & " , Vehicle No. :" & txtVehicleNo.Text & " , Account Name :" & txtAccount.Text & " , Basic Amount :" & txtbasicTotal.Text & " , Total Charges :" & txttotalCharges.Text & " ,Total Amount :" & txtTotalNetAmount.Text)
-                            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'D','" & Remark & "','" & AccName & "','" & RemarkHindi & "'"
+                            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'D','" & Remark & "','" & AccName & "','" & RemarkHindi & "'", False)
                         Else
                             'clsFun.Ledger(0, Val(txtid.Text), SqliteEntryDate, Me.Text, AcID, AccName, .Cells(5).Value, "C", "Voucher No. :" & txtVoucherNo.Text & " , Vehicle No. :" & txtVehicleNo.Text & " , Account Name :" & txtAccount.Text & " , Basic Amount :" & txtbasicTotal.Text & " , Total Charges :" & txttotalCharges.Text & " ,Total Amount :" & txtTotalNetAmount.Text)
-                            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'C','" & Remark & "','" & AccName & "','" & RemarkHindi & "'"
+                            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'C','" & Remark & "','" & AccName & "','" & RemarkHindi & "'", False)
                         End If
                     End If
                 End If
             End With
         Next
-        If FastQuery = String.Empty Then Exit Sub
-        clsFun.FastLedger(FastQuery)
+        FlushSaleLedgerBatch(FastQuery, batchRows, False)
     End Sub
 
     Private Sub ServerchargesLedger()
         If Val(OrgID) = 0 Then Exit Sub
         Dim FastQuery As String = String.Empty
+        Dim batchRows As Integer = 0
         Dim SqliteEntryDate As String = CDate(txtEntryDate.Text).ToString("yyyy-MM-dd")
         Dim RemarkHindi As String = String.Empty
         For Each row As DataGridViewRow In Dg2.Rows
@@ -1678,25 +1740,24 @@ Public Class Super_Sale
                         If .Cells(4).Value = "+" Then
 
                             ' clsFun.Ledger(0, Val(txtid.Text), SqliteEntryDate, Me.Text, AcID, AccName, .Cells(5).Value, "D", "Voucher No. :" & txtVoucherNo.Text & " , Vehicle No. :" & txtVehicleNo.Text & " , Account Name :" & txtAccount.Text & " , Basic Amount :" & txtbasicTotal.Text & " , Total Charges :" & txttotalCharges.Text & " , Total Amount :" & txtTotalNetAmount.Text)
-                            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'D','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark & "','" & AccName & "','" & RemarkHindi & "'"
+                            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'D','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark & "','" & AccName & "','" & RemarkHindi & "'", True)
                         Else
                             'clsFun.Ledger(0, Val(txtid.Text), SqliteEntryDate, Me.Text, AcID, AccName, .Cells(5).Value, "C", "Voucher No. :" & txtVoucherNo.Text & " , Vehicle No. :" & txtVehicleNo.Text & " , Account Name :" & txtAccount.Text & " , Basic Amount :" & txtbasicTotal.Text & " , Total Charges :" & txttotalCharges.Text & " , Total Amount :" & txtTotalNetAmount.Text)
-                            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark & "','" & AccName & "','" & RemarkHindi & "'"
+                            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark & "','" & AccName & "','" & RemarkHindi & "'", True)
                         End If
                     ElseIf SaveLookup("Select COSTON from Charges where ID='" & Val(.Cells(6).Value) & "'") = "Our Cost" Then ''our coast
                         If .Cells(4).Value = "+" Then
                             '       clsFun.Ledger(0, Val(txtid.Text), SqliteEntryDate, Me.Text, AcID, AccName, .Cells(5).Value, "D", "Voucher No. :" & txtVoucherNo.Text & " , Vehicle No. :" & txtVehicleNo.Text & " , Account Name :" & txtAccount.Text & " , Basic Amount :" & txtbasicTotal.Text & " , Total Charges :" & txttotalCharges.Text & " ,Total Amount :" & txtTotalNetAmount.Text)
-                            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'D','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark & "','" & AccName & "','" & RemarkHindi & "'"
+                            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'D','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark & "','" & AccName & "','" & RemarkHindi & "'", True)
                         Else
                             'clsFun.Ledger(0, Val(txtid.Text), SqliteEntryDate, Me.Text, AcID, AccName, .Cells(5).Value, "C", "Voucher No. :" & txtVoucherNo.Text & " , Vehicle No. :" & txtVehicleNo.Text & " , Account Name :" & txtAccount.Text & " , Basic Amount :" & txtbasicTotal.Text & " , Total Charges :" & txttotalCharges.Text & " ,Total Amount :" & txtTotalNetAmount.Text)
-                            FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark & "','" & AccName & "','" & RemarkHindi & "'"
+                            AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(AcID) & ", '" & AccName & "','" & Val(.Cells(5).Value) & "', 'C','" & Val(ServerTag) & "','" & Val(OrgID) & "','" & Remark & "','" & AccName & "','" & RemarkHindi & "'", True)
                         End If
                     End If
                 End If
             End With
         Next
-        If FastQuery = String.Empty Then Exit Sub
-        ClsFunserver.FastLedger(FastQuery)
+        FlushSaleLedgerBatch(FastQuery, batchRows, True)
     End Sub
 
     Private Sub Delete()
@@ -1925,7 +1986,6 @@ Public Class Super_Sale
         If ds.Tables("b").Rows.Count > 0 Then
             dg1.Rows.Clear()
             'With dg1
-            If ds.Tables("b").Rows.Count > 9 Then dg1.Columns(10).Width = 109 Else dg1.Columns(10).Width = 129
             Dim i As Integer = 0
             For i = 0 To ds.Tables("b").Rows.Count - 1
                 ' Application.DoEvents()
@@ -2051,7 +2111,6 @@ Public Class Super_Sale
         If ds.Tables("b").Rows.Count > 0 Then
             dg1.Rows.Clear()
             'With dg1
-            If ds.Tables("b").Rows.Count > 9 Then dg1.Columns(10).Width = 109 Else dg1.Columns(10).Width = 129
             Dim i As Integer = 0
             For i = 0 To ds.Tables("b").Rows.Count - 1
                 dg1.Rows.Add()
@@ -2275,6 +2334,7 @@ Public Class Super_Sale
 
     Private Sub LedgerCrate()
         Dim FastQuery As String = String.Empty
+        Dim batchRows As Integer = 0
         Dim crateSlipNumber As Integer = 0
         Dim SqliteEntryDate As String = txtEntryDate.Text
         SqliteEntryDate = CDate(txtEntryDate.Text).ToString("yyyy-MM-dd")
@@ -2285,22 +2345,22 @@ Public Class Super_Sale
                         If Val(.Cells(25).Value) <> 0 Then
                             If Val(.Cells(27).Value) = 7 Then
                                 If Val(.Cells(29).Value) > 0 Then
-                                    FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & "," & GetNextCrateSlipNumber(crateSlipNumber) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(.Cells(29).Value) & ",'" & .Cells(30).Value & "','Crate Out'," & Val(.Cells(24).Value) & ",'" & .Cells(23).Value & "','" & .Cells(25).Value & "', '','','',''"
+                                    AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & "," & GetNextCrateSlipNumber(crateSlipNumber) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(.Cells(29).Value) & ",'" & .Cells(30).Value & "','Crate Out'," & Val(.Cells(24).Value) & ",'" & .Cells(23).Value & "','" & .Cells(25).Value & "', '','','',''", False, True)
                                 End If
                             Else
-                                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & "," & GetNextCrateSlipNumber(crateSlipNumber) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(.Cells(27).Value) & ",'" & .Cells(2).Value & "','Crate Out'," & Val(.Cells(24).Value) & ",'" & .Cells(23).Value & "','" & .Cells(25).Value & "',  '','','',''"
+                                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & "," & GetNextCrateSlipNumber(crateSlipNumber) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(.Cells(27).Value) & ",'" & .Cells(2).Value & "','Crate Out'," & Val(.Cells(24).Value) & ",'" & .Cells(23).Value & "','" & .Cells(25).Value & "',  '','','',''", False, True)
                             End If
                         End If
                     End If
                 End If
             End With
         Next
-        If FastQuery = String.Empty Then Exit Sub
-        clsFun.FastCrateLedger(FastQuery)
+        FlushSaleLedgerBatch(FastQuery, batchRows, False, True)
     End Sub
     Private Sub ServerLedgerCrate()
         If Val(OrgID) = 0 Then Exit Sub
         Dim FastQuery As String = String.Empty
+        Dim batchRows As Integer = 0
         Dim crateSlipNumber As Integer = 0
         Dim SqliteEntryDate As String = txtEntryDate.Text
         SqliteEntryDate = CDate(txtEntryDate.Text).ToString("yyyy-MM-dd")
@@ -2313,20 +2373,19 @@ Public Class Super_Sale
                             If Val(.Cells(27).Value) = 7 Then
                                 If Val(.Cells(29).Value) > 0 Then
                                     ' clsFun.CrateLedger(0, Val(txtid.Text), clsFun.ExecScalarInt("Select Count(ID) AS NumberOfProducts FROM CrateVoucher Where TransType='Crate Out'") + 1, SqliteEntryDate, Me.Text, .Cells(29).Value, .Cells(30).Value, "Crate Out", Val(.Cells(24).Value), .Cells(23).Value, .Cells(25).Value, "", "", "", "")
-                                    FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & "," & GetNextCrateSlipNumber(crateSlipNumber) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(.Cells(29).Value) & ",'" & .Cells(30).Value & "','Crate Out'," & Val(.Cells(24).Value) & ",'" & .Cells(23).Value & "','" & .Cells(25).Value & "', '','','','','" & Val(ServerTag) & "','" & Val(OrgID) & "'"
+                                    AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & "," & GetNextCrateSlipNumber(crateSlipNumber) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(.Cells(29).Value) & ",'" & .Cells(30).Value & "','Crate Out'," & Val(.Cells(24).Value) & ",'" & .Cells(23).Value & "','" & .Cells(25).Value & "', '','','','','" & Val(ServerTag) & "','" & Val(OrgID) & "'", True, True)
 
                                 End If
                             Else
                                 'clsFun.CrateLedger(0, Val(txtid.Text), clsFun.ExecScalarInt("Select Count(ID) AS NumberOfProducts FROM CrateVoucher Where TransType='Crate Out'") + 1, SqliteEntryDate, Me.Text, .Cells(27).Value, .Cells(2).Value, "Crate Out", .Cells(24).Value, .Cells(23).Value, .Cells(25).Value, "", "", "", "")
-                                FastQuery = FastQuery & IIf(FastQuery <> "", " UNION ALL SELECT ", " SELECT ") & Val(txtid.Text) & "," & GetNextCrateSlipNumber(crateSlipNumber) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(.Cells(27).Value) & ",'" & .Cells(2).Value & "','Crate Out'," & Val(.Cells(24).Value) & ",'" & .Cells(23).Value & "','" & .Cells(25).Value & "',  '','','','','" & Val(ServerTag) & "','" & Val(OrgID) & "'"
+                                AppendSaleLedgerBatch(FastQuery, batchRows, Val(txtid.Text) & "," & GetNextCrateSlipNumber(crateSlipNumber) & ",'" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "','" & Me.Text & "'," & Val(.Cells(27).Value) & ",'" & .Cells(2).Value & "','Crate Out'," & Val(.Cells(24).Value) & ",'" & .Cells(23).Value & "','" & .Cells(25).Value & "',  '','','','','" & Val(ServerTag) & "','" & Val(OrgID) & "'", True, True)
                             End If
                         End If
                     End If
                 End If
             End With
         Next
-        If FastQuery = String.Empty Then Exit Sub
-        ClsFunserver.FastCrateLedger(FastQuery)
+        FlushSaleLedgerBatch(FastQuery, batchRows, True, True)
     End Sub
     Private Sub eventLog()
         ' setup for a divide by zero error
@@ -3417,3 +3476,4 @@ Public Class Super_Sale
         GenericResponsiveFormScaler.Bind(Me)
     End Sub
 End Class
+

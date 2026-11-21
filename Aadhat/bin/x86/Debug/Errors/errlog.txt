@@ -3143,3 +3143,43 @@ Message: Insert Into Vouchers(Transtype, EntryDate,billNo,InvoiceID,UserID,Entry
 StackTrace: DURUKUMAR ROOPCHAND
 Date/Time: 04-Nov-26 4:01:22 PM
 ===========================================================================================
+Title: Saved
+Message: Insert Into Vouchers(Transtype, EntryDate,billNo,InvoiceID,UserID,EntryTime) Values (@1,@2,@3,@4,@5,@6)
+StackTrace: RITIK TRADING COMPANY
+Date/Time: 18-Nov-26 11:46:22 AM
+===========================================================================================
+Title: Saved
+Message: Insert Into Vouchers(Transtype, EntryDate,billNo,InvoiceID,UserID,EntryTime) Values (@1,@2,@3,@4,@5,@6)
+StackTrace: RITIK TRADING COMPANY
+Date/Time: 18-Nov-26 11:55:31 AM
+===========================================================================================
+Title: Saved
+Message: Insert Into Vouchers(Transtype, EntryDate,billNo,InvoiceID,UserID,EntryTime) Values (@1,@2,@3,@4,@5,@6)
+StackTrace: PANKAJ FRUIT COMPANY
+Date/Time: 18-Nov-26 12:06:10 PM
+===========================================================================================
+Title: Speed Sale Updated
+Message: Update Vouchers SET TransType='Speed Sale',Entrydate='2026-11-18',InvoiceID='8704',  billNo='8704',ModifiedByID='1',ModifiedTime='2026-11-18 12:06:45'  where ID =11466
+StackTrace: PANKAJ FRUIT COMPANY
+Date/Time: 18-Nov-26 12:06:45 PM
+===========================================================================================
+Title: Saved
+Message: Insert Into Vouchers(Transtype, EntryDate,billNo,InvoiceID,UserID,EntryTime) Values (@1,@2,@3,@4,@5,@6)
+StackTrace: PANKAJ FRUIT COMPANY
+Date/Time: 18-Nov-26 12:07:14 PM
+===========================================================================================
+Title: Speed Sale Updated
+Message: Update Vouchers SET TransType='Speed Sale',Entrydate='2026-11-18',InvoiceID='1',  billNo='1',ModifiedByID='1',ModifiedTime='2026-11-18 12:19:45'  where ID =13763
+StackTrace: RITIK TRADING COMPANY
+Date/Time: 18-Nov-26 12:19:45 PM
+===========================================================================================
+Title: Updated
+Message: Update Vouchers Set TransType='Super Sale',BillNo='2' ,VehicleNo='', Entrydate='2026-04-02',   SallerID=1006, SallerName='BHILWARA', Nug='308.00', kg='3489.30', BasicAmount='212013.10', TotalAmount='212013.00', RoundOFF='-0.10',TotalCharges='0.00', N1='0',N2='0',InvoiceID='2',ModifiedByID='1', ModifiedTime='2026-11-20 16:21:40',T1= '',T2= '',T3= '',T4= '', T5= '',T6= '',T7= '',T8= '',T9= '',T10= '' where ID =2
+StackTrace: PT.INDERMAL HANUMAN DUTT
+Date/Time: 20-Nov-26 4:21:40 PM
+===========================================================================================
+Title: Updated
+Message: Update Vouchers Set TransType='Super Sale',BillNo='41' ,VehicleNo='', Entrydate='2026-04-04',   SallerID=1078, SallerName='JAIPUR', Nug='155.00', kg='2402.00', BasicAmount='131239.00', TotalAmount='131239.00', RoundOFF='0.00',TotalCharges='0.00', N1='0',N2='0',InvoiceID='41',ModifiedByID='1', ModifiedTime='2026-11-20 16:32:21',T1= '',T2= '',T3= '',T4= '', T5= '',T6= '',T7= '',T8= '',T9= '',T10= '' where ID =154
+StackTrace: PT.INDERMAL HANUMAN DUTT
+Date/Time: 20-Nov-26 4:32:21 PM
+===========================================================================================

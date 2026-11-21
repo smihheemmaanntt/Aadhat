@@ -135,7 +135,7 @@ Public Class Print_Bills
         dg1.Columns(10).SortMode = DataGridViewColumnSortMode.NotSortable
         dg1.Columns(10).HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight
         dg1.Columns(10).DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight
-        dg1.Columns(11).Name = "TransType" : dg1.Columns(11).Width = 90
+        dg1.Columns(11).Name = "TransType" : dg1.Columns(11).Width = 90 : dg1.Columns(11).Visible = False
     End Sub
     Private Sub HeaderCheckBox_Clicked(ByVal sender As Object, ByVal e As EventArgs)
         'Necessary to end the edit mode of the Cell.
@@ -838,8 +838,7 @@ Public Class Print_Bills
     Private Sub SendWhatsApp()
         ' ================= PDF FOLDER =================
         Dim pdfDir = Application.StartupPath & "\Pdfs"
-        If Directory.Exists(pdfDir) Then Directory.Delete(pdfDir, True)
-        Directory.CreateDirectory(pdfDir)
+        If Directory.Exists(pdfDir) = False Then Directory.CreateDirectory(pdfDir)
         rowColums1()
         UpdateProgressBarVisibility(True)
         Dim mode = cbType.SelectedIndex

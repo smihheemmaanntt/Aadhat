@@ -408,6 +408,11 @@ Public Class GenericResponsiveFormScaler
             Throw New ArgumentException("GenericResponsiveFormScaler.MDI requires an MDI container form.", "mdiHost")
         End If
 
+        ' MDI hosts do not go through HookMdiParentEvents as a child form,
+        ' so their MdiClient otherwise misses the double-buffer setup used by
+        ' responsive MDI children. Buffer it here before the first resize pass.
+        FindMdiClient(mdiHost)
+
         If baseWidth <= 0 Then baseWidth = mdiHost.ClientSize.Width
         If baseHeight <= 0 Then baseHeight = mdiHost.ClientSize.Height
         Dim scaler As GenericResponsiveFormScaler = Nothing
@@ -643,18 +648,29 @@ Public Class GenericResponsiveFormScaler
     End Sub
 
     Private Sub CaptureControlsRecursive(ByVal container As Control)
-        If container Is Nothing Then Return
+        If container Is Nothing OrElse IsCrystalReportViewerControl(container) Then Return
         EnableDoubleBuffer(container)
         For Each ctl As Control In container.Controls
             If TypeOf ctl Is MdiClient Then Continue For
             CaptureControl(ctl)
             HookAdditionalFieldsPopup(ctl)
 
-            If ctl.HasChildren Then
+            ' CrystalReportViewer owns and lays out its native child controls.
+            ' Scaling those implementation details individually can leave the
+            ' report viewport clipped after an MDI resize; scale only the viewer
+            ' control bounds and let Crystal handle everything inside it.
+            If ctl.HasChildren AndAlso Not IsCrystalReportViewerControl(ctl) Then
                 CaptureControlsRecursive(ctl)
             End If
         Next
     End Sub
+
+    Private Shared Function IsCrystalReportViewerControl(ByVal ctl As Control) As Boolean
+        Return ctl IsNot Nothing AndAlso
+               String.Equals(ctl.GetType().FullName,
+                             "CrystalDecisions.Windows.Forms.CrystalReportViewer",
+                             StringComparison.Ordinal)
+    End Function
 
     Private Sub HookAdditionalFieldsPopup(ByVal ctl As Control)
         If ctl Is Nothing Then Return
@@ -804,6 +820,7 @@ Public Class GenericResponsiveFormScaler
 
     Private Sub HookControlAddedRecursive(ByVal container As Control)
         If container Is Nothing Then Return
+        If IsCrystalReportViewerControl(container) Then Return
         RemoveHandler container.ControlAdded, AddressOf OnControlAdded
         AddHandler container.ControlAdded, AddressOf OnControlAdded
         For Each child As Control In container.Controls
@@ -989,20 +1006,11 @@ Public Class GenericResponsiveFormScaler
                String.Equals(dgv.Name, "dg1", StringComparison.OrdinalIgnoreCase)
     End Function
 
-    Private Function IsPrintBillsWhatsappGrid(ByVal dgv As DataGridView) As Boolean
-        Return dgv IsNot Nothing AndAlso
-               String.Equals(_targetForm.Name, "Print_Bills", StringComparison.OrdinalIgnoreCase) AndAlso
-               String.Equals(dgv.Name, "DgWhatsapp", StringComparison.OrdinalIgnoreCase)
-    End Function
-
     Private Function IsWhatsappPanelGrid(ByVal dgv As DataGridView) As Boolean
         If dgv Is Nothing OrElse Not String.Equals(dgv.Name, "DgWhatsapp", StringComparison.OrdinalIgnoreCase) Then Return False
-        If IsPrintBillsWhatsappGrid(dgv) Then Return True
-        If Not (String.Equals(_targetForm.Name, "ReceiptForm", StringComparison.OrdinalIgnoreCase) OrElse
-                String.Equals(_targetForm.Name, "PayMentform", StringComparison.OrdinalIgnoreCase)) Then Return False
-
-        ' Entry-form WhatsApp grids are runtime populated. Match them by their
-        ' containing WhatsApp panel so ordinary transaction grids stay untouched.
+        ' WhatsApp grids are runtime populated in several entry and register
+        ' forms. Match by their named WhatsApp panel so only these send panels
+        ' get the same visible-column fitting as Print Bills.
         Dim parent As Control = dgv.Parent
         While parent IsNot Nothing AndAlso Not TypeOf parent Is Form
             If TypeOf parent Is Panel AndAlso parent.Name.IndexOf("Whatsapp", StringComparison.OrdinalIgnoreCase) >= 0 Then Return True
@@ -1076,7 +1084,9 @@ Public Class GenericResponsiveFormScaler
 
         Dim rawScaleY As Double = CDbl(_targetForm.ClientSize.Height) / CDbl(_baseHeight)
         Dim isNeutral As Boolean = Math.Abs(rawScaleY - 1.0) < 0.015
-        Dim targetRowHeight As Integer = If(isNeutral, snap.DgvRowHeight, Math.Max(18, CInt(Math.Round(snap.DgvRowHeight * rawScaleY))))
+        Dim rawScaleX As Double = CDbl(_targetForm.ClientSize.Width) / CDbl(_baseWidth)
+        Dim fontScale As Single = CSng(If(isNeutral, 1.0R, Math.Min(rawScaleX, rawScaleY)))
+        Dim targetRowHeight As Integer = GetResponsiveGridRowHeight(dgv, snap, rawScaleY, isNeutral, fontScale)
         If dgv.RowTemplate.Height <> targetRowHeight Then dgv.RowTemplate.Height = targetRowHeight
 
         Dim lastRow As Integer = Math.Min(dgv.Rows.Count - 1, firstRow + rowCount - 1)
@@ -1084,6 +1094,53 @@ Public Class GenericResponsiveFormScaler
             If dgv.Rows(rowIndex).Height <> targetRowHeight Then dgv.Rows(rowIndex).Height = targetRowHeight
         Next
     End Sub
+
+    Private Function GetResponsiveGridRowHeight(ByVal dgv As DataGridView,
+                                                ByVal snap As ControlSnapshot,
+                                                ByVal scaleY As Double,
+                                                ByVal isNeutral As Boolean,
+                                                Optional ByVal fontScale As Single = 1.0!) As Integer
+        Dim scaledHeight As Integer = If(isNeutral, snap.DgvRowHeight,
+            Math.Max(18, CInt(Math.Round(snap.DgvRowHeight * scaleY))))
+        Dim effectiveFont As Font = If(snap Is Nothing, Nothing, snap.DgvRowsFont)
+        Dim cellFont As Font = If(snap Is Nothing, Nothing, snap.DgvCellFont)
+        If cellFont IsNot Nothing AndAlso (effectiveFont Is Nothing OrElse cellFont.Size > effectiveFont.Size) Then effectiveFont = cellFont
+        If dgv IsNot Nothing Then
+            For Each column As DataGridViewColumn In dgv.Columns
+                If column IsNot Nothing AndAlso column.Visible AndAlso column.DefaultCellStyle IsNot Nothing AndAlso
+                   column.DefaultCellStyle.Font IsNot Nothing AndAlso
+                   (effectiveFont Is Nothing OrElse column.DefaultCellStyle.Font.Size > effectiveFont.Size) Then
+                    effectiveFont = column.DefaultCellStyle.Font
+                End If
+            Next
+        End If
+
+        If effectiveFont Is Nothing AndAlso snap IsNot Nothing Then effectiveFont = snap.DgvRowsFont
+        Dim fontHeight As Integer = GetGridFontHeight(dgv, effectiveFont, fontScale, isNeutral)
+        ' Four pixels above the font's measured line height leave space for
+        ' DataGridView cell padding and prevent descenders from touching borders.
+        Return Math.Max(scaledHeight, fontHeight + 4)
+    End Function
+
+    Private Shared Function GetGridFontHeight(ByVal dgv As DataGridView,
+                                              ByVal baselineFont As Font,
+                                              ByVal fontScale As Single,
+                                              ByVal isNeutral As Boolean) As Integer
+        If baselineFont Is Nothing Then Return 0
+        Dim size As Single = If(isNeutral, baselineFont.Size,
+                                Math.Max(6.5!, CSng(Math.Round(baselineFont.Size * fontScale, 1))))
+        Try
+            Using targetFont As New Font(baselineFont.FontFamily, size, baselineFont.Style)
+                If dgv IsNot Nothing AndAlso dgv.IsHandleCreated Then
+                    Return CInt(Math.Ceiling(TextRenderer.MeasureText("Ag", targetFont, New Size(Integer.MaxValue, Integer.MaxValue),
+                        TextFormatFlags.NoPadding Or TextFormatFlags.SingleLine).Height))
+                End If
+                Return CInt(Math.Ceiling(targetFont.GetHeight()))
+            End Using
+        Catch
+            Return CInt(Math.Ceiling(baselineFont.GetHeight() * If(isNeutral, 1.0F, fontScale)))
+        End Try
+    End Function
 
     Private Sub ScaleSingleControl(ByVal ctl As Control, ByVal scaleX As Double, ByVal scaleY As Double, ByVal fontScale As Single)
         If ctl Is Nothing OrElse ctl.IsDisposed Then Return
@@ -1565,6 +1622,11 @@ Public Class GenericResponsiveFormScaler
                 Dim snap = kvp.Value
                 If ctl Is Nothing OrElse ctl.IsDisposed Then Continue For
                 If IsManagedByResponsiveUserControl(ctl) Then Continue For
+                ' Report_Viewer anchors its Crystal viewport to the form's
+                ' designer margins. Do not replace those native anchor bounds
+                ' with a second, independently scaled rectangle.
+                If String.Equals(_targetForm.Name, "Report_Viewer", StringComparison.OrdinalIgnoreCase) AndAlso
+                   (IsCrystalReportViewerControl(ctl) OrElse String.Equals(ctl.Name, "Panel10", StringComparison.OrdinalIgnoreCase)) Then Continue For
 
                 If _isMdiParentMode AndAlso TypeOf ctl Is MdiClient Then Continue For
 
@@ -1672,21 +1734,6 @@ Public Class GenericResponsiveFormScaler
                             FitVisibleGridColumnsToViewport(dgv, snap, scaleX, isNeutral)
                         End If
 
-                        If snap.DgvHeaderHeight > 0 Then
-                            Dim targetHeaderH As Integer = If(isNeutral, snap.DgvHeaderHeight, Math.Max(18, CInt(Math.Round(snap.DgvHeaderHeight * scaleY))))
-                            If dgv.ColumnHeadersHeight <> targetHeaderH Then dgv.ColumnHeadersHeight = targetHeaderH
-                        End If
-
-                        If snap.DgvRowHeight > 0 Then
-                            Dim newRowH As Integer = If(isNeutral, snap.DgvRowHeight, Math.Max(18, CInt(Math.Round(snap.DgvRowHeight * scaleY))))
-                            If dgv.RowTemplate.Height <> newRowH Then
-                                dgv.RowTemplate.Height = newRowH
-                                For Each row As DataGridViewRow In dgv.Rows
-                                    row.Height = newRowH
-                                Next
-                            End If
-                        End If
-
                         If snap.DgvHeaderFont IsNot Nothing Then
                             Dim targetHeaderSize As Single = If(isNeutral, snap.DgvHeaderFont.Size, Math.Max(6.5!, CSng(Math.Round(snap.DgvHeaderFont.Size * fontScale, 1))))
                             Dim targetHFont = GetCachedFont(snap.DgvHeaderFont.FontFamily, targetHeaderSize, snap.DgvHeaderFont.Style)
@@ -1703,12 +1750,11 @@ Public Class GenericResponsiveFormScaler
                             End If
                         End If
 
-                        ' Search popup grids set an explicit RowsDefaultCellStyle.Font
-                        ' in the designer. That style takes precedence over
-                        ' DefaultCellStyle.Font, so scale it independently to keep
-                        ' lookup row text responsive too.
-                        If IsSearchOrChargeLookupGrid(dgv) AndAlso
-                           snap.DgvRowsFont IsNot Nothing Then
+                        ' RowsDefaultCellStyle is the effective font for many
+                        ' designer grids (including Speed Sale). Scale its
+                        ' designer snapshot for every grid so row text remains
+                        ' consistent with its intended designer size.
+                        If snap.DgvRowsFont IsNot Nothing Then
                             Dim targetRowsSize As Single = If(isNeutral, snap.DgvRowsFont.Size,
                                 Math.Max(6.5!, CSng(Math.Round(snap.DgvRowsFont.Size * fontScale, 1))))
                             Dim targetRowsFont = GetCachedFont(snap.DgvRowsFont.FontFamily,
@@ -1718,6 +1764,22 @@ Public Class GenericResponsiveFormScaler
                                 dgv.RowsDefaultCellStyle.Font = targetRowsFont
                             End If
                         End If
+
+                        If snap.DgvHeaderHeight > 0 Then
+                            Dim scaledHeaderH As Integer = If(isNeutral, snap.DgvHeaderHeight, Math.Max(18, CInt(Math.Round(snap.DgvHeaderHeight * scaleY))))
+                            Dim targetHeaderH As Integer = Math.Max(scaledHeaderH,
+                                GetGridFontHeight(dgv, snap.DgvHeaderFont, fontScale, isNeutral) + 8)
+                            If dgv.ColumnHeadersHeight <> targetHeaderH Then dgv.ColumnHeadersHeight = targetHeaderH
+                        End If
+
+                        ' Apply the resolved font-aware row height after style
+                        ' scaling, since changing DataGridView fonts can trigger
+                        ' native autosizing and reset existing row heights.
+                        Dim fontAwareRowHeight As Integer = GetResponsiveGridRowHeight(dgv, snap, scaleY, isNeutral, fontScale)
+                        If dgv.RowTemplate.Height <> fontAwareRowHeight Then dgv.RowTemplate.Height = fontAwareRowHeight
+                        For Each row As DataGridViewRow In dgv.Rows
+                            If row.Height <> fontAwareRowHeight Then row.Height = fontAwareRowHeight
+                        Next
                     End If
                 End If
 
@@ -1914,11 +1976,47 @@ Public Class GenericResponsiveFormScaler
 
         panel.SuspendLayout()
         Try
+            Dim sidebarBaseFont As Font = Nothing
+            Dim accountButton As Button = TryCast(panel.Controls("btnAccount"), Button)
+            Dim accountSnapshot As ControlSnapshot = Nothing
+            If accountButton IsNot Nothing AndAlso _controlMap.TryGetValue(accountButton, accountSnapshot) Then
+                sidebarBaseFont = accountSnapshot.Font
+            End If
+            If sidebarBaseFont Is Nothing Then sidebarBaseFont = buttons(0).Font
+
+            ' All navigation labels share one font size. Choose the largest
+            ' common size that fits the longest caption in the narrowest row.
+            Dim commonFontSize As Single = sidebarBaseFont.Size
+            Dim minimumButtonHeight As Integer = Integer.MaxValue
+            For Each button As Control In buttons
+                minimumButtonHeight = Math.Min(minimumButtonHeight, button.Height)
+            Next
+            Using graphics As Graphics = panel.CreateGraphics()
+                Dim availableWidth As Single = Math.Max(1, panel.ClientSize.Width - 12)
+                Dim availableTextHeight As Single = Math.Max(1, minimumButtonHeight - 4)
+                While commonFontSize > 6.5!
+                    Dim fits As Boolean = True
+                    Using candidate As New Font(sidebarBaseFont.FontFamily, commonFontSize, sidebarBaseFont.Style)
+                        For Each button As Control In buttons
+                            Dim measured As SizeF = graphics.MeasureString(If(button.Text, String.Empty), candidate)
+                            If measured.Width > availableWidth OrElse measured.Height > availableTextHeight Then
+                                fits = False
+                                Exit For
+                            End If
+                        Next
+                    End Using
+                    If fits Then Exit While
+                    commonFontSize -= 0.5!
+                End While
+            End Using
+            Dim commonFont As Font = GetCachedFont(sidebarBaseFont.FontFamily, commonFontSize, sidebarBaseFont.Style)
+
             For index As Integer = 0 To buttons.Count - 1
                 Dim rowTop As Integer = firstTop + CInt(Math.Floor(CDbl(availableHeight) * index / buttons.Count))
                 Dim rowBottom As Integer = firstTop + CInt(Math.Floor(CDbl(availableHeight) * (index + 1) / buttons.Count))
                 Dim button As Control = buttons(index)
                 button.SetBounds(0, rowTop, panel.ClientSize.Width, Math.Max(1, rowBottom - rowTop))
+                If Not Object.ReferenceEquals(button.Font, commonFont) Then button.Font = commonFont
             Next
         Finally
             panel.ResumeLayout(False)

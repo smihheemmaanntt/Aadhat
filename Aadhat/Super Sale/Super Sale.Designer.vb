@@ -275,7 +275,7 @@ Partial Class Super_Sale
         Me.Label22.AutoSize = True
         Me.Label22.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label22.ForeColor = System.Drawing.Color.Black
-        Me.Label22.Location = New System.Drawing.Point(960, 494)
+        Me.Label22.Location = New System.Drawing.Point(950, 494)
         Me.Label22.Name = "Label22"
         Me.Label22.Size = New System.Drawing.Size(103, 19)
         Me.Label22.TabIndex = 40100
@@ -288,7 +288,7 @@ Partial Class Super_Sale
         Me.txttotalWeight.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper
         Me.txttotalWeight.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(204, Byte))
         Me.txttotalWeight.ForeColor = System.Drawing.Color.Navy
-        Me.txttotalWeight.Location = New System.Drawing.Point(1066, 491)
+        Me.txttotalWeight.Location = New System.Drawing.Point(1066, 490)
         Me.txttotalWeight.Name = "txttotalWeight"
         Me.txttotalWeight.ReadOnly = True
         Me.txttotalWeight.Size = New System.Drawing.Size(120, 26)
@@ -301,7 +301,7 @@ Partial Class Super_Sale
         Me.Label21.AutoSize = True
         Me.Label21.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label21.ForeColor = System.Drawing.Color.Black
-        Me.Label21.Location = New System.Drawing.Point(979, 468)
+        Me.Label21.Location = New System.Drawing.Point(969, 468)
         Me.Label21.Name = "Label21"
         Me.Label21.Size = New System.Drawing.Size(84, 19)
         Me.Label21.TabIndex = 40098
@@ -327,7 +327,7 @@ Partial Class Super_Sale
         Me.Label20.AutoSize = True
         Me.Label20.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label20.ForeColor = System.Drawing.Color.Black
-        Me.Label20.Location = New System.Drawing.Point(956, 598)
+        Me.Label20.Location = New System.Drawing.Point(946, 593)
         Me.Label20.Name = "Label20"
         Me.Label20.Size = New System.Drawing.Size(107, 19)
         Me.Label20.TabIndex = 40096
@@ -340,7 +340,7 @@ Partial Class Super_Sale
         Me.txtTotalNetAmount.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper
         Me.txtTotalNetAmount.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(204, Byte))
         Me.txtTotalNetAmount.ForeColor = System.Drawing.Color.Navy
-        Me.txtTotalNetAmount.Location = New System.Drawing.Point(1066, 595)
+        Me.txtTotalNetAmount.Location = New System.Drawing.Point(1066, 590)
         Me.txtTotalNetAmount.Name = "txtTotalNetAmount"
         Me.txtTotalNetAmount.ReadOnly = True
         Me.txtTotalNetAmount.Size = New System.Drawing.Size(120, 26)
@@ -353,7 +353,7 @@ Partial Class Super_Sale
         Me.Label19.AutoSize = True
         Me.Label19.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label19.ForeColor = System.Drawing.Color.Black
-        Me.Label19.Location = New System.Drawing.Point(979, 572)
+        Me.Label19.Location = New System.Drawing.Point(969, 568)
         Me.Label19.Name = "Label19"
         Me.Label19.Size = New System.Drawing.Size(84, 19)
         Me.Label19.TabIndex = 40094
@@ -366,7 +366,7 @@ Partial Class Super_Sale
         Me.txtroundoff.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper
         Me.txtroundoff.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(204, Byte))
         Me.txtroundoff.ForeColor = System.Drawing.Color.Navy
-        Me.txtroundoff.Location = New System.Drawing.Point(1066, 569)
+        Me.txtroundoff.Location = New System.Drawing.Point(1066, 565)
         Me.txtroundoff.Name = "txtroundoff"
         Me.txtroundoff.ReadOnly = True
         Me.txtroundoff.Size = New System.Drawing.Size(120, 26)
@@ -379,7 +379,7 @@ Partial Class Super_Sale
         Me.Label18.AutoSize = True
         Me.Label18.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label18.ForeColor = System.Drawing.Color.Black
-        Me.Label18.Location = New System.Drawing.Point(989, 546)
+        Me.Label18.Location = New System.Drawing.Point(979, 544)
         Me.Label18.Name = "Label18"
         Me.Label18.Size = New System.Drawing.Size(74, 19)
         Me.Label18.TabIndex = 40092
@@ -392,7 +392,7 @@ Partial Class Super_Sale
         Me.txttotalCharges.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper
         Me.txttotalCharges.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(204, Byte))
         Me.txttotalCharges.ForeColor = System.Drawing.Color.Navy
-        Me.txttotalCharges.Location = New System.Drawing.Point(1066, 543)
+        Me.txttotalCharges.Location = New System.Drawing.Point(1066, 540)
         Me.txttotalCharges.Name = "txttotalCharges"
         Me.txttotalCharges.ReadOnly = True
         Me.txttotalCharges.Size = New System.Drawing.Size(120, 26)
@@ -405,7 +405,7 @@ Partial Class Super_Sale
         Me.Label17.AutoSize = True
         Me.Label17.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label17.ForeColor = System.Drawing.Color.Black
-        Me.Label17.Location = New System.Drawing.Point(953, 520)
+        Me.Label17.Location = New System.Drawing.Point(943, 520)
         Me.Label17.Name = "Label17"
         Me.Label17.Size = New System.Drawing.Size(110, 19)
         Me.Label17.TabIndex = 40090
@@ -418,7 +418,7 @@ Partial Class Super_Sale
         Me.txtbasicTotal.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper
         Me.txtbasicTotal.Font = New System.Drawing.Font("Times New Roman", 12.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(204, Byte))
         Me.txtbasicTotal.ForeColor = System.Drawing.Color.Navy
-        Me.txtbasicTotal.Location = New System.Drawing.Point(1066, 517)
+        Me.txtbasicTotal.Location = New System.Drawing.Point(1066, 515)
         Me.txtbasicTotal.Name = "txtbasicTotal"
         Me.txtbasicTotal.ReadOnly = True
         Me.txtbasicTotal.Size = New System.Drawing.Size(120, 26)
@@ -2700,7 +2700,6 @@ Partial Class Super_Sale
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.BackColor = System.Drawing.Color.FromArgb(CType(CType(247, Byte), Integer), CType(CType(220, Byte), Integer), CType(CType(111, Byte), Integer))
         Me.ClientSize = New System.Drawing.Size(1196, 653)
-        Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Sizable
         Me.Controls.Add(Me.txtEntryDate)
         Me.Controls.Add(Me.lblTotLabour)
         Me.Controls.Add(Me.lblTotBardana)

@@ -671,9 +671,13 @@ Public Class Purchase
             cmd.Parameters.AddWithValue("@16", cbFarmer.Text)
             cmd.Parameters.AddWithValue("@17", Val(txttotalCharges.Text))
             If cmd.ExecuteNonQuery() > 0 Then
+                txtid.Text = Convert.ToString(New SQLite.SQLiteCommand("Select last_insert_rowid()", cmd.Connection).ExecuteScalar())
                 clsFun.CloseConnection()
+                BtnSave.Text = "&Update"
+                BtnSave.Image = My.Resources.Edit
+                BtnSave.BackColor = Color.Coral
+                BtnDelete.Enabled = True
             End If
-            txtid.Text = Val(clsFun.ExecScalarInt("Select Max(ID) from Vouchers"))
             DgPurchaseRecord() : dg2Record() : ServerTag = 1
             Dim SellOutCharges As String = clsFun.ExecScalarStr("Select ChargeEffect From Controls")
             If SellOutCharges <> "Yes" Or CbpurchaseType.Text = "Purchase" Then
@@ -1943,6 +1947,10 @@ Public Class Purchase
     Private Sub BtnSave_Click(sender As Object, e As EventArgs) Handles BtnSave.Click
         If dg1.RowCount = 0 Then MsgBox("There is no record to Save / Update...", vbOKOnly, "Empty") : Exit Sub
         If txtVehicleNo.Text.Trim = Nothing Then txtVehicleNo.Focus() : Exit Sub
+        If BtnSave.Text = "&Save" AndAlso Val(txtid.Text) > 0 AndAlso
+           clsFun.ExecScalarInt("Select Count(*) From Vouchers Where ID=" & Val(txtid.Text)) > 0 Then
+            BtnSave.Text = "&Update"
+        End If
         If BtnSave.Text = "&Save" Then
             Dim AddPurchase As String = clsFun.ExecScalarStr("SELECT Save FROM UserRights AS UR INNER JOIN Users AS U ON UR.UserTypeID = U.UserTypeID Where UserName='" & MainScreenPicture.lblUser.Text & "' and EntryType='Purchase'")
             If AddPurchase <> "Y" Then MsgBox("You Don't Have Rights to Add Purchase... " & vbNewLine & " Please Contact to Admin...", MsgBoxStyle.Critical, "Access Denied") : AlltextClear() : Exit Sub
@@ -1957,10 +1965,10 @@ Public Class Purchase
             btnPrint.Enabled = True
             btnPrint.PerformClick()
             RadioPrint1.Checked = True
-            Exit Sub
-        Else
-            txtid.Clear()
         End If
+        ' Keep the saved bill ID and update state while its preview/print
+        ' popup is open. The normal no-print reset clears the form below.
+        If res = Windows.Forms.DialogResult.Yes Then Exit Sub
         AlltextClear()
         dg1.Rows.Clear() : Dg2.Rows.Clear() : dg3.Rows.Clear()
         If clsFun.ExecScalarStr("Select AutoSwitch From Controls") = "No" Then Exit Sub

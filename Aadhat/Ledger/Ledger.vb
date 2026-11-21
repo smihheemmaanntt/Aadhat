@@ -338,6 +338,28 @@ Public Class Ledger
         dg1.ClearSelection()
     End Sub
 
+    Private Function ShouldIncludeOpeningBalanceInTotals() As Boolean
+        Try
+            Return String.Equals(clsFun.ExecScalarStr("Select LedgerOpeningTotal From Controls Limit 1").Trim(), "Yes", StringComparison.OrdinalIgnoreCase)
+        Catch
+            Return False
+        End Try
+    End Function
+
+    Private Sub AddOpeningBalanceToTotals(ByRef debitTotal As Decimal, ByRef creditTotal As Decimal)
+        If Not ShouldIncludeOpeningBalanceInTotals() Then Return
+
+        Dim openingText As String = If(txtOpBal.Text, String.Empty).Trim()
+        Dim openingAmount As Decimal = CDec(Math.Abs(Val(openingText)))
+        If openingAmount = 0D Then Return
+
+        If openingText.EndsWith("Dr", StringComparison.OrdinalIgnoreCase) Then
+            debitTotal += openingAmount
+        ElseIf openingText.EndsWith("Cr", StringComparison.OrdinalIgnoreCase) Then
+            creditTotal += openingAmount
+        End If
+    End Sub
+
     Private Sub Retrive()
         dg1.Rows.Clear() : txtOpBal.Text = ""
         Dim ssql As String = String.Empty
@@ -418,11 +440,7 @@ Public Class Ledger
             Else
                 tot = Format(Val(opbal), "0.00")
             End If
-            'If drcr = "Dr" Then
-            '    dr = Format(Val(dr) + Math.Abs(Val(opbal)), "0.00")
-            'Else
-            '    cr = Format(Val(cr) + Math.Abs(Val(opbal)), "0.00")
-            'End If
+            AddOpeningBalanceToTotals(dr, cr)
             If drcr = "Dr" Then
                 dr = Format(Val(dr), "0.00")
             Else
@@ -552,11 +570,7 @@ Public Class Ledger
             Else
                 tot = Format(Val(opbal), "0.00")
             End If
-            'If drcr = "Dr" Then
-            '    dr = dr + Format(Math.Abs(Val(opbal)), "0.00")
-            'Else
-            '    cr = cr + Format(Math.Abs(Val(opbal)), "0.00")
-            'End If
+            AddOpeningBalanceToTotals(dr, cr)
             If drcr = "Dr" Then
                 dr = Format(Math.Abs(Val(dr)), "0.00")
             Else

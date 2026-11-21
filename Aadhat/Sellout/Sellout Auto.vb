@@ -712,7 +712,7 @@ Public Class Sellout_Auto
         txtbasicTotal.Text = "" : txttotalWeight.Text = ""
         txttotalNetAmount.Text = "" : txttotalCharges.Text = ""
         txtroundoff.Text = "" : VNumber()
-        txtVehicle.Text = "" : txtRate.Text = ""
+        txtVehicle.Text = "" : txtRate.Text = "" : txtid.Clear()
         txtPaidCharges.Text = "" : pnlPaidCharges.Visible = False
         btnPnlShow.Visible = False : dg1.Rows.Clear()
         Dg2.Rows.Clear() : txtEntryDate.Focus() : txtEntryDate.SelectAll()
@@ -874,15 +874,16 @@ Public Class Sellout_Auto
             cmd.Parameters.AddWithValue("@10", txttotalNetAmount.Text)
             cmd.Parameters.AddWithValue("@11", txttotalCharges.Text)
             cmd.Parameters.AddWithValue("@12", cbBillingType.Text)
-            If cmd.ExecuteNonQuery() > 0 Then
-            End If
+            If cmd.ExecuteNonQuery() <= 0 Then Return
+            txtid.Text = Convert.ToString(New SQLite.SQLiteCommand("Select last_insert_rowid()", cmd.Connection).ExecuteScalar())
             clsFun.CloseConnection()
-            txtid.Text = clsFun.ExecScalarInt("Select Max(ID) from Vouchers")
             dg1Record() : dg2Record() : Servertag = 1
             LedgerInsert() : ChargeInsert()
             ServerLedgerInsert() : ServerChargeInsert()
             MsgBox("Record Saved Successfully.", vbInformation + vbOKOnly, "Saved") 'Insert Successfully", "Successfully", MessageBoxButtons.OK, MessageBoxIcon.Information)
-            txtid.Text = Val(VchId)
+            BtnSave.Text = "&Update"
+            BtnDelete.Enabled = True
+            btnPrint.Enabled = True
             '            retrive2()
 
         Catch ex As Exception
@@ -1317,8 +1318,9 @@ Public Class Sellout_Auto
             dg1Record() : dg2Record() : Servertag = 1
             LedgerInsert() : ChargeInsert()
             ServerLedgerInsert() : ServerChargeInsert()
-            BtnSave.Text = "&Save"
-            BtnDelete.Enabled = False
+            BtnSave.Text = "&Update"
+            BtnDelete.Enabled = True
+            btnPrint.Enabled = True
             MsgBox("Record Updated Successfully.", vbInformation + vbOKOnly, "Update") 'Insert Successfully", "Successfully", MessageBoxButtons.OK, MessageBoxIcon.Information)
             clsFun.CloseConnection()
         Catch ex As Exception
@@ -1635,6 +1637,10 @@ Public Class Sellout_Auto
         If pnlWhatsapp.Visible = True Then MsgBox("Print Pop-Up Showing... Please Close it", vbOKOnly, "Print Pop Up") : Exit Sub
         If dg1.RowCount = 0 Then MsgBox("There is No record to Save / Update...", vbOKOnly, "Empty") : Exit Sub
         If Val(txtVehicleID.Text) = 0 Then MsgBox("Please Check Vehicle Number...", MsgBoxStyle.Critical, "Invallid Vehicle") : Exit Sub
+        If BtnSave.Text = "&Save" AndAlso Val(txtid.Text) > 0 AndAlso
+           clsFun.ExecScalarInt("Select Count(*) From Vouchers Where ID=" & Val(txtid.Text)) > 0 Then
+            BtnSave.Text = "&Update"
+        End If
         If BtnSave.Text = "&Save" Then
             Dim AddSellout As String = clsFun.ExecScalarStr("SELECT Save FROM UserRights AS UR INNER JOIN Users AS U ON UR.UserTypeID = U.UserTypeID Where UserName='" & MainScreenPicture.lblUser.Text & "' and EntryType='Sellout'")
             If AddSellout <> "Y" Then MsgBox("You Don't Have Rights to Save Sellout... " & vbNewLine & " Please Contact to Admin..Contact to Owner...", MsgBoxStyle.Critical, "Access Denied") : Exit Sub
@@ -1642,23 +1648,22 @@ Public Class Sellout_Auto
             SoldNugs = clsFun.ExecScalarInt("Select sum(Nug) From Transaction2 Where PurchaseID='" & Val(txtVehicleID.Text) & "'")
             If Val(PurchaseNugs) <> Val(SoldNugs) Then
                 If MessageBox.Show("Stock Balances Are Due to Sale In this Vehicle, " & vbNewLine & "Are Your Sure Want to Save this ???", "Save Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question) = Windows.Forms.DialogResult.Yes Then
-                    Save() : txtid.Clear()
+                    Save()
                 Else
                     Exit Sub
                 End If
                 'Exit Sub
             Else
-                Save() : txtid.Clear()
+                Save()
             End If
         Else
             Dim ModifySellout As String = clsFun.ExecScalarStr("SELECT Modify FROM UserRights AS UR INNER JOIN Users AS U ON UR.UserTypeID = U.UserTypeID Where UserName='" & MainScreenPicture.lblUser.Text & "' and EntryType='Sellout'")
             If ModifySellout <> "Y" Then MsgBox("You Don't Have Rights to Modify Sellout... " & vbNewLine & " Please Contact to Admin..Contact to Owner...", MsgBoxStyle.Critical, "Access Denied") : Exit Sub
-            UpdateRecord() : txtid.Clear()
+            UpdateRecord()
         End If
         Dim res = MessageBox.Show("Do you want to Print Bill", "Print", MessageBoxButtons.YesNo, MessageBoxIcon.Information, MessageBoxDefaultButton.Button2)
         If res = Windows.Forms.DialogResult.Yes Then
             btnPrint.Enabled = True : btnPrint.PerformClick()
-            txtid.Clear()
             Exit Sub
         Else
         End If
@@ -2727,9 +2732,7 @@ Public Class Sellout_Auto
 
     Private Sub Button2_Click(sender As Object, e As EventArgs) Handles Button2.Click
         PrintOnly() : PrintRecord()
-        cleartxt() : cleartxtCharges() : FootertextClear()
-        dg1.Rows.Clear() : Dg2.Rows.Clear() : dg3.Rows.Clear()
-        pnlWhatsapp.Visible = False : txtAccount.Focus()
+        pnlWhatsapp.Visible = False : txtEntryDate.Focus()
         If RadioPrint1.Checked = True Then
             Report_Viewer.printReport("\AutoBeejak.rpt")
         Else
@@ -2746,8 +2749,6 @@ Public Class Sellout_Auto
     Private Sub Button1_Click(sender As Object, e As EventArgs) Handles Button1.Click
         PrintOnly() : PrintRecord()
         pnlWhatsapp.Visible = False
-        cleartxt() : cleartxtCharges() : FootertextClear()
-        dg1.Rows.Clear() : Dg2.Rows.Clear() : dg3.Rows.Clear()
         If RadioPrint1.Checked = True Then
             Report_Viewer.printReport("\AutoBeejak.rpt")
         Else

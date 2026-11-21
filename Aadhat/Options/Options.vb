@@ -1,4 +1,4 @@
-Public Class Options
+﻿Public Class Options
 
     Private Sub Options_KeyDown(sender As Object, e As KeyEventArgs) Handles Me.KeyDown
         If e.KeyCode = Keys.Escape Then Me.Close()
@@ -9,6 +9,7 @@ Public Class Options
         Me.FormBorderStyle = Windows.Forms.FormBorderStyle.None
         Me.BackColor = Color.FromArgb(247, 220, 111)
         Me.KeyPreview = True : DefaultControls() : FillDefault()
+        GenericResponsiveFormScaler.Bind(Me)
     End Sub
 
     Private Sub DefaultControls()
@@ -58,6 +59,7 @@ Public Class Options
         cbPer.SelectedIndex = 0 : cbFarmer.SelectedIndex = 0
         cbSelloutRemark.SelectedIndex = 0 : cbSlipMethod.SelectedIndex = 0
         cbPreviewClose.SelectedIndex = 0
+        cbLedgerOpeningTotal.SelectedIndex = 0
 
     End Sub
     Public Sub FillDefault()
@@ -138,6 +140,7 @@ Public Class Options
             cbSelloutRemark.Text = dt.Rows(0)("SelloutRemark").ToString().Trim()
             cbSlipMethod.Text = dt.Rows(0)("SlipMethod").ToString().Trim()
             cbPreviewClose.Text = dt.Rows(0)("PreviewClose").ToString().Trim()
+            cbLedgerOpeningTotal.Text = dt.Rows(0)("LedgerOpeningTotal").ToString().Trim()
         End If
     End Sub
     Private Sub Save()
@@ -147,7 +150,7 @@ Public Class Options
                             & "SpeedCommission,SpeedMandiTax,SpeedRDF,SpeedTare,SpeedLabour,SpeedTaxPaid,SpeedKaat,SuperCommission,SuperMandiTax,SuperRDF,SuperTare, " _
                             & "SuperLabour,SuperTaxPaid,SuperKaat,STDCommission,STDMandiTax,STDRDF,STDTare,STDLabour,StdTaxPaid,StdKaat,StockCommission,StockMandiTax," _
                             & "StockRDF,StockTare,StockLabour,StockTaxPaid,StockKaat,RcptDate,RcptSlip,RcptDisc,RcptTotal,RcptRemark,PymtDate,PymtSlip,PymtDisc,PymtTotal, " _
-                            & "PymtRemark,SuperVehicleNo,StopBasic,AutoSwitch,OnSaleNet,Margin,Language,Per,STDMark,STDNoLot,SuperBasic,AskFarmer,SelloutRemark,SlipMethod,PreviewClose)" _
+                            & "PymtRemark,SuperVehicleNo,StopBasic,AutoSwitch,OnSaleNet,Margin,Language,Per,STDMark,STDNoLot,SuperBasic,AskFarmer,SelloutRemark,SlipMethod,PreviewClose,LedgerOpeningTotal)" _
                             & "Select '" & cbDecimal.Text & "','" & CbRecipet.Text & "','" & cbPayment.Text & "','" & cbMannual.Text & "','" & cbAuto.Text & "', " _
                             & "'" & cbAnotherAc.Text & "','" & cbCrateBardana.Text & "','" & cbChargesEffect.Text & "','" & cbSameAc.Text & "','" & cbDateRange.Text & "', " _
                             & "'" & cbROPurchase.Text & "','" & cbROSale.Text & "','" & CbEachItems.Text & "','" & CBLimit.Text & "','" & CbCommOnWeight.Text & "','" & cbOctroi.Text & "', " _
@@ -160,7 +163,7 @@ Public Class Options
                             & "'" & cbRcptTotal.Text & "','" & cbRcptRemark.Text & "','" & cbPymtDate.Text & "','" & CbPymtSlip.Text & "','" & CbPymtDisc.Text & "','" & CbPymtTotal.Text & "', " _
                             & "'" & CbPymtRemark.Text & "','" & CbSuperVehicle.Text & "','" & CbStopOnBasic.Text & "','" & cbAutoSwitch.Text & "','" & CbNetOnSaleRec.Text & "','" & cbMargin.Text & "', " _
                             & "'" & cbLanguage.Text & "','" & cbPer.Text & "','" & cbMarking.Text & "','" & cbNoLot.Text & "','" & cbSuperBasic.Text & "','" & cbFarmer.Text & "','" & cbSelloutRemark.Text & "', " _
-                            & "'" & cbSlipMethod.Text & "','" & cbPreviewClose.Text & "'"
+                            & "'" & cbSlipMethod.Text & "','" & cbPreviewClose.Text & "','" & cbLedgerOpeningTotal.Text & "'"
         Try
             If clsFun.ExecNonQuery(sql) > 0 Then
                 MsgBox("Setting Updated Successfully...", vbInformation + vbOKOnly, "Options Updated")
@@ -194,7 +197,4 @@ Public Class Options
 
     End Sub
 
-    Private Sub GenericResponsiveFormScaler_Load(ByVal sender As Object, ByVal e As EventArgs) Handles MyBase.Load
-        GenericResponsiveFormScaler.Bind(Me)
-    End Sub
 End Class

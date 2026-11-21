@@ -1,4 +1,4 @@
-<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
+﻿<Global.Microsoft.VisualBasic.CompilerServices.DesignerGenerated()> _
 Partial Class Options
     Inherits System.Windows.Forms.Form
 
@@ -170,6 +170,10 @@ Partial Class Options
         Me.Label68 = New System.Windows.Forms.Label()
         Me.cbPymtDate = New System.Windows.Forms.ComboBox()
         Me.Panel8 = New System.Windows.Forms.Panel()
+        Me.Label83 = New System.Windows.Forms.Label()
+        Me.cbPreviewClose = New System.Windows.Forms.ComboBox()
+        Me.Label84 = New System.Windows.Forms.Label()
+        Me.cbLedgerOpeningTotal = New System.Windows.Forms.ComboBox()
         Me.Label82 = New System.Windows.Forms.Label()
         Me.cbSlipMethod = New System.Windows.Forms.ComboBox()
         Me.Label81 = New System.Windows.Forms.Label()
@@ -183,8 +187,6 @@ Partial Class Options
         Me.Label78 = New System.Windows.Forms.Label()
         Me.Label79 = New System.Windows.Forms.Label()
         Me.cbMargin = New System.Windows.Forms.ComboBox()
-        Me.Label83 = New System.Windows.Forms.Label()
-        Me.cbPreviewClose = New System.Windows.Forms.ComboBox()
         Me.Panel2.SuspendLayout()
         Me.Panel1.SuspendLayout()
         Me.Panel3.SuspendLayout()
@@ -248,10 +250,11 @@ Partial Class Options
         '
         'Label72
         '
-        Me.Label72.AutoSize = True
+        Me.Label72.AutoSize = False
+        Me.Label72.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label72.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label72.ForeColor = System.Drawing.Color.Black
-        Me.Label72.Location = New System.Drawing.Point(89, 566)
+        Me.Label72.Location = New System.Drawing.Point(88, 566)
         Me.Label72.Name = "Label72"
         Me.Label72.Size = New System.Drawing.Size(120, 13)
         Me.Label72.TabIndex = 91231
@@ -276,10 +279,11 @@ Partial Class Options
         '
         'Label71
         '
-        Me.Label71.AutoSize = True
+        Me.Label71.AutoSize = False
+        Me.Label71.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label71.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label71.ForeColor = System.Drawing.Color.Black
-        Me.Label71.Location = New System.Drawing.Point(4, 539)
+        Me.Label71.Location = New System.Drawing.Point(3, 539)
         Me.Label71.Name = "Label71"
         Me.Label71.Size = New System.Drawing.Size(205, 13)
         Me.Label71.TabIndex = 91229
@@ -304,10 +308,11 @@ Partial Class Options
         '
         'Label70
         '
-        Me.Label70.AutoSize = True
+        Me.Label70.AutoSize = False
+        Me.Label70.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label70.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label70.ForeColor = System.Drawing.Color.Black
-        Me.Label70.Location = New System.Drawing.Point(58, 512)
+        Me.Label70.Location = New System.Drawing.Point(57, 512)
         Me.Label70.Name = "Label70"
         Me.Label70.Size = New System.Drawing.Size(151, 13)
         Me.Label70.TabIndex = 91227
@@ -332,10 +337,11 @@ Partial Class Options
         '
         'Label69
         '
-        Me.Label69.AutoSize = True
+        Me.Label69.AutoSize = False
+        Me.Label69.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label69.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label69.ForeColor = System.Drawing.Color.Black
-        Me.Label69.Location = New System.Drawing.Point(25, 485)
+        Me.Label69.Location = New System.Drawing.Point(24, 485)
         Me.Label69.Name = "Label69"
         Me.Label69.Size = New System.Drawing.Size(184, 13)
         Me.Label69.TabIndex = 91225
@@ -360,10 +366,11 @@ Partial Class Options
         '
         'Label16
         '
-        Me.Label16.AutoSize = True
+        Me.Label16.AutoSize = False
+        Me.Label16.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label16.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label16.ForeColor = System.Drawing.Color.Black
-        Me.Label16.Location = New System.Drawing.Point(107, 458)
+        Me.Label16.Location = New System.Drawing.Point(106, 458)
         Me.Label16.Name = "Label16"
         Me.Label16.Size = New System.Drawing.Size(102, 13)
         Me.Label16.TabIndex = 91223
@@ -388,10 +395,11 @@ Partial Class Options
         '
         'Label40
         '
-        Me.Label40.AutoSize = True
+        Me.Label40.AutoSize = False
+        Me.Label40.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label40.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label40.ForeColor = System.Drawing.Color.Black
-        Me.Label40.Location = New System.Drawing.Point(116, 54)
+        Me.Label40.Location = New System.Drawing.Point(115, 54)
         Me.Label40.Name = "Label40"
         Me.Label40.Size = New System.Drawing.Size(93, 13)
         Me.Label40.TabIndex = 91221
@@ -416,10 +424,11 @@ Partial Class Options
         '
         'Label59
         '
-        Me.Label59.AutoSize = True
+        Me.Label59.AutoSize = False
+        Me.Label59.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label59.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label59.ForeColor = System.Drawing.Color.Black
-        Me.Label59.Location = New System.Drawing.Point(51, 378)
+        Me.Label59.Location = New System.Drawing.Point(50, 378)
         Me.Label59.Name = "Label59"
         Me.Label59.Size = New System.Drawing.Size(158, 13)
         Me.Label59.TabIndex = 91219
@@ -461,10 +470,11 @@ Partial Class Options
         '
         'Label1
         '
-        Me.Label1.AutoSize = True
+        Me.Label1.AutoSize = False
+        Me.Label1.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label1.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label1.ForeColor = System.Drawing.Color.Black
-        Me.Label1.Location = New System.Drawing.Point(14, 324)
+        Me.Label1.Location = New System.Drawing.Point(13, 324)
         Me.Label1.Name = "Label1"
         Me.Label1.Size = New System.Drawing.Size(195, 13)
         Me.Label1.TabIndex = 91203
@@ -472,10 +482,11 @@ Partial Class Options
         '
         'Label19
         '
-        Me.Label19.AutoSize = True
+        Me.Label19.AutoSize = False
+        Me.Label19.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label19.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label19.ForeColor = System.Drawing.Color.Black
-        Me.Label19.Location = New System.Drawing.Point(57, 433)
+        Me.Label19.Location = New System.Drawing.Point(56, 433)
         Me.Label19.Name = "Label19"
         Me.Label19.Size = New System.Drawing.Size(152, 13)
         Me.Label19.TabIndex = 91217
@@ -517,10 +528,11 @@ Partial Class Options
         '
         'Label9
         '
-        Me.Label9.AutoSize = True
+        Me.Label9.AutoSize = False
+        Me.Label9.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label9.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label9.ForeColor = System.Drawing.Color.Black
-        Me.Label9.Location = New System.Drawing.Point(81, 297)
+        Me.Label9.Location = New System.Drawing.Point(80, 297)
         Me.Label9.Name = "Label9"
         Me.Label9.Size = New System.Drawing.Size(128, 13)
         Me.Label9.TabIndex = 91207
@@ -528,10 +540,11 @@ Partial Class Options
         '
         'Label18
         '
-        Me.Label18.AutoSize = True
+        Me.Label18.AutoSize = False
+        Me.Label18.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label18.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label18.ForeColor = System.Drawing.Color.Black
-        Me.Label18.Location = New System.Drawing.Point(106, 405)
+        Me.Label18.Location = New System.Drawing.Point(105, 405)
         Me.Label18.Name = "Label18"
         Me.Label18.Size = New System.Drawing.Size(103, 13)
         Me.Label18.TabIndex = 91215
@@ -556,10 +569,11 @@ Partial Class Options
         '
         'Label12
         '
-        Me.Label12.AutoSize = True
+        Me.Label12.AutoSize = False
+        Me.Label12.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label12.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label12.ForeColor = System.Drawing.Color.Black
-        Me.Label12.Location = New System.Drawing.Point(110, 351)
+        Me.Label12.Location = New System.Drawing.Point(109, 351)
         Me.Label12.Name = "Label12"
         Me.Label12.Size = New System.Drawing.Size(99, 13)
         Me.Label12.TabIndex = 91209
@@ -567,7 +581,8 @@ Partial Class Options
         '
         'Label13
         '
-        Me.Label13.AutoSize = True
+        Me.Label13.AutoSize = False
+        Me.Label13.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label13.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label13.ForeColor = System.Drawing.Color.Black
         Me.Label13.Location = New System.Drawing.Point(128, 270)
@@ -612,10 +627,11 @@ Partial Class Options
         '
         'Label3
         '
-        Me.Label3.AutoSize = True
+        Me.Label3.AutoSize = False
+        Me.Label3.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label3.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label3.ForeColor = System.Drawing.Color.Black
-        Me.Label3.Location = New System.Drawing.Point(17, 243)
+        Me.Label3.Location = New System.Drawing.Point(16, 243)
         Me.Label3.Name = "Label3"
         Me.Label3.Size = New System.Drawing.Size(192, 13)
         Me.Label3.TabIndex = 91205
@@ -657,10 +673,11 @@ Partial Class Options
         '
         'Label42
         '
-        Me.Label42.AutoSize = True
+        Me.Label42.AutoSize = False
+        Me.Label42.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label42.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label42.ForeColor = System.Drawing.Color.Black
-        Me.Label42.Location = New System.Drawing.Point(30, 217)
+        Me.Label42.Location = New System.Drawing.Point(29, 217)
         Me.Label42.Name = "Label42"
         Me.Label42.Size = New System.Drawing.Size(179, 13)
         Me.Label42.TabIndex = 91200
@@ -685,10 +702,11 @@ Partial Class Options
         '
         'Label39
         '
-        Me.Label39.AutoSize = True
+        Me.Label39.AutoSize = False
+        Me.Label39.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label39.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label39.ForeColor = System.Drawing.Color.Black
-        Me.Label39.Location = New System.Drawing.Point(14, 189)
+        Me.Label39.Location = New System.Drawing.Point(13, 189)
         Me.Label39.Name = "Label39"
         Me.Label39.Size = New System.Drawing.Size(195, 13)
         Me.Label39.TabIndex = 91198
@@ -713,10 +731,11 @@ Partial Class Options
         '
         'Label35
         '
-        Me.Label35.AutoSize = True
+        Me.Label35.AutoSize = False
+        Me.Label35.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label35.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label35.ForeColor = System.Drawing.Color.Black
-        Me.Label35.Location = New System.Drawing.Point(16, 108)
+        Me.Label35.Location = New System.Drawing.Point(15, 108)
         Me.Label35.Name = "Label35"
         Me.Label35.Size = New System.Drawing.Size(193, 13)
         Me.Label35.TabIndex = 91196
@@ -741,10 +760,11 @@ Partial Class Options
         '
         'Label8
         '
-        Me.Label8.AutoSize = True
+        Me.Label8.AutoSize = False
+        Me.Label8.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label8.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label8.ForeColor = System.Drawing.Color.Black
-        Me.Label8.Location = New System.Drawing.Point(48, 162)
+        Me.Label8.Location = New System.Drawing.Point(47, 162)
         Me.Label8.Name = "Label8"
         Me.Label8.Size = New System.Drawing.Size(161, 13)
         Me.Label8.TabIndex = 91193
@@ -752,10 +772,11 @@ Partial Class Options
         '
         'Label2
         '
-        Me.Label2.AutoSize = True
+        Me.Label2.AutoSize = False
+        Me.Label2.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label2.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label2.ForeColor = System.Drawing.Color.Black
-        Me.Label2.Location = New System.Drawing.Point(26, 135)
+        Me.Label2.Location = New System.Drawing.Point(25, 135)
         Me.Label2.Name = "Label2"
         Me.Label2.Size = New System.Drawing.Size(183, 13)
         Me.Label2.TabIndex = 91192
@@ -791,10 +812,11 @@ Partial Class Options
         '
         'Label5
         '
-        Me.Label5.AutoSize = True
+        Me.Label5.AutoSize = False
+        Me.Label5.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label5.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label5.ForeColor = System.Drawing.Color.Black
-        Me.Label5.Location = New System.Drawing.Point(36, 80)
+        Me.Label5.Location = New System.Drawing.Point(35, 80)
         Me.Label5.Name = "Label5"
         Me.Label5.Size = New System.Drawing.Size(173, 13)
         Me.Label5.TabIndex = 91179
@@ -844,10 +866,11 @@ Partial Class Options
         '
         'Label47
         '
-        Me.Label47.AutoSize = True
+        Me.Label47.AutoSize = False
+        Me.Label47.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label47.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label47.ForeColor = System.Drawing.Color.Black
-        Me.Label47.Location = New System.Drawing.Point(6, 217)
+        Me.Label47.Location = New System.Drawing.Point(9, 217)
         Me.Label47.Name = "Label47"
         Me.Label47.Size = New System.Drawing.Size(140, 13)
         Me.Label47.TabIndex = 91223
@@ -855,10 +878,11 @@ Partial Class Options
         '
         'Label46
         '
-        Me.Label46.AutoSize = True
+        Me.Label46.AutoSize = False
+        Me.Label46.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label46.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label46.ForeColor = System.Drawing.Color.Black
-        Me.Label46.Location = New System.Drawing.Point(51, 188)
+        Me.Label46.Location = New System.Drawing.Point(52, 188)
         Me.Label46.Name = "Label46"
         Me.Label46.Size = New System.Drawing.Size(97, 13)
         Me.Label46.TabIndex = 91223
@@ -911,10 +935,11 @@ Partial Class Options
         '
         'Label4
         '
-        Me.Label4.AutoSize = True
+        Me.Label4.AutoSize = False
+        Me.Label4.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label4.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label4.ForeColor = System.Drawing.Color.Black
-        Me.Label4.Location = New System.Drawing.Point(51, 161)
+        Me.Label4.Location = New System.Drawing.Point(52, 161)
         Me.Label4.Name = "Label4"
         Me.Label4.Size = New System.Drawing.Size(97, 13)
         Me.Label4.TabIndex = 91205
@@ -922,10 +947,11 @@ Partial Class Options
         '
         'Label6
         '
-        Me.Label6.AutoSize = True
+        Me.Label6.AutoSize = False
+        Me.Label6.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label6.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label6.ForeColor = System.Drawing.Color.Black
-        Me.Label6.Location = New System.Drawing.Point(11, 137)
+        Me.Label6.Location = New System.Drawing.Point(12, 137)
         Me.Label6.Name = "Label6"
         Me.Label6.Size = New System.Drawing.Size(137, 13)
         Me.Label6.TabIndex = 91203
@@ -950,10 +976,11 @@ Partial Class Options
         '
         'Label10
         '
-        Me.Label10.AutoSize = True
+        Me.Label10.AutoSize = False
+        Me.Label10.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label10.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label10.ForeColor = System.Drawing.Color.Black
-        Me.Label10.Location = New System.Drawing.Point(66, 109)
+        Me.Label10.Location = New System.Drawing.Point(67, 109)
         Me.Label10.Name = "Label10"
         Me.Label10.Size = New System.Drawing.Size(82, 13)
         Me.Label10.TabIndex = 91198
@@ -978,10 +1005,11 @@ Partial Class Options
         '
         'Label11
         '
-        Me.Label11.AutoSize = True
+        Me.Label11.AutoSize = False
+        Me.Label11.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label11.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label11.ForeColor = System.Drawing.Color.Black
-        Me.Label11.Location = New System.Drawing.Point(39, 81)
+        Me.Label11.Location = New System.Drawing.Point(40, 81)
         Me.Label11.Name = "Label11"
         Me.Label11.Size = New System.Drawing.Size(109, 13)
         Me.Label11.TabIndex = 91196
@@ -1034,10 +1062,11 @@ Partial Class Options
         '
         'Label15
         '
-        Me.Label15.AutoSize = True
+        Me.Label15.AutoSize = False
+        Me.Label15.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label15.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label15.ForeColor = System.Drawing.Color.Black
-        Me.Label15.Location = New System.Drawing.Point(26, 53)
+        Me.Label15.Location = New System.Drawing.Point(27, 53)
         Me.Label15.Name = "Label15"
         Me.Label15.Size = New System.Drawing.Size(122, 13)
         Me.Label15.TabIndex = 91179
@@ -1089,7 +1118,8 @@ Partial Class Options
         '
         'Label77
         '
-        Me.Label77.AutoSize = True
+        Me.Label77.AutoSize = False
+        Me.Label77.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label77.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label77.ForeColor = System.Drawing.Color.Black
         Me.Label77.Location = New System.Drawing.Point(17, 244)
@@ -1117,10 +1147,11 @@ Partial Class Options
         '
         'Label48
         '
-        Me.Label48.AutoSize = True
+        Me.Label48.AutoSize = False
+        Me.Label48.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label48.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label48.ForeColor = System.Drawing.Color.Black
-        Me.Label48.Location = New System.Drawing.Point(48, 215)
+        Me.Label48.Location = New System.Drawing.Point(50, 215)
         Me.Label48.Name = "Label48"
         Me.Label48.Size = New System.Drawing.Size(99, 13)
         Me.Label48.TabIndex = 91226
@@ -1139,10 +1170,11 @@ Partial Class Options
         '
         'Label49
         '
-        Me.Label49.AutoSize = True
+        Me.Label49.AutoSize = False
+        Me.Label49.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label49.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label49.ForeColor = System.Drawing.Color.Black
-        Me.Label49.Location = New System.Drawing.Point(49, 188)
+        Me.Label49.Location = New System.Drawing.Point(52, 188)
         Me.Label49.Name = "Label49"
         Me.Label49.Size = New System.Drawing.Size(97, 13)
         Me.Label49.TabIndex = 91227
@@ -1150,10 +1182,11 @@ Partial Class Options
         '
         'Label20
         '
-        Me.Label20.AutoSize = True
+        Me.Label20.AutoSize = False
+        Me.Label20.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label20.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label20.ForeColor = System.Drawing.Color.Black
-        Me.Label20.Location = New System.Drawing.Point(53, 161)
+        Me.Label20.Location = New System.Drawing.Point(52, 161)
         Me.Label20.Name = "Label20"
         Me.Label20.Size = New System.Drawing.Size(97, 13)
         Me.Label20.TabIndex = 91205
@@ -1178,10 +1211,11 @@ Partial Class Options
         '
         'Label21
         '
-        Me.Label21.AutoSize = True
+        Me.Label21.AutoSize = False
+        Me.Label21.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label21.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label21.ForeColor = System.Drawing.Color.Black
-        Me.Label21.Location = New System.Drawing.Point(10, 134)
+        Me.Label21.Location = New System.Drawing.Point(12, 134)
         Me.Label21.Name = "Label21"
         Me.Label21.Size = New System.Drawing.Size(137, 13)
         Me.Label21.TabIndex = 91203
@@ -1223,10 +1257,11 @@ Partial Class Options
         '
         'Label22
         '
-        Me.Label22.AutoSize = True
+        Me.Label22.AutoSize = False
+        Me.Label22.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label22.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label22.ForeColor = System.Drawing.Color.Black
-        Me.Label22.Location = New System.Drawing.Point(69, 109)
+        Me.Label22.Location = New System.Drawing.Point(67, 109)
         Me.Label22.Name = "Label22"
         Me.Label22.Size = New System.Drawing.Size(82, 13)
         Me.Label22.TabIndex = 91198
@@ -1251,10 +1286,11 @@ Partial Class Options
         '
         'Label23
         '
-        Me.Label23.AutoSize = True
+        Me.Label23.AutoSize = False
+        Me.Label23.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label23.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label23.ForeColor = System.Drawing.Color.Black
-        Me.Label23.Location = New System.Drawing.Point(37, 81)
+        Me.Label23.Location = New System.Drawing.Point(40, 81)
         Me.Label23.Name = "Label23"
         Me.Label23.Size = New System.Drawing.Size(109, 13)
         Me.Label23.TabIndex = 91196
@@ -1307,10 +1343,11 @@ Partial Class Options
         '
         'Label25
         '
-        Me.Label25.AutoSize = True
+        Me.Label25.AutoSize = False
+        Me.Label25.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label25.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label25.ForeColor = System.Drawing.Color.Black
-        Me.Label25.Location = New System.Drawing.Point(29, 53)
+        Me.Label25.Location = New System.Drawing.Point(27, 53)
         Me.Label25.Name = "Label25"
         Me.Label25.Size = New System.Drawing.Size(122, 13)
         Me.Label25.TabIndex = 91179
@@ -1364,10 +1401,11 @@ Partial Class Options
         '
         'Label75
         '
-        Me.Label75.AutoSize = True
+        Me.Label75.AutoSize = False
+        Me.Label75.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label75.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label75.ForeColor = System.Drawing.Color.Black
-        Me.Label75.Location = New System.Drawing.Point(29, 273)
+        Me.Label75.Location = New System.Drawing.Point(35, 273)
         Me.Label75.Name = "Label75"
         Me.Label75.Size = New System.Drawing.Size(114, 13)
         Me.Label75.TabIndex = 91230
@@ -1375,10 +1413,11 @@ Partial Class Options
         '
         'Label76
         '
-        Me.Label76.AutoSize = True
+        Me.Label76.AutoSize = False
+        Me.Label76.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label76.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label76.ForeColor = System.Drawing.Color.Black
-        Me.Label76.Location = New System.Drawing.Point(45, 243)
+        Me.Label76.Location = New System.Drawing.Point(52, 243)
         Me.Label76.Name = "Label76"
         Me.Label76.Size = New System.Drawing.Size(97, 13)
         Me.Label76.TabIndex = 91231
@@ -1420,10 +1459,11 @@ Partial Class Options
         '
         'Label50
         '
-        Me.Label50.AutoSize = True
+        Me.Label50.AutoSize = False
+        Me.Label50.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label50.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label50.ForeColor = System.Drawing.Color.Black
-        Me.Label50.Location = New System.Drawing.Point(44, 215)
+        Me.Label50.Location = New System.Drawing.Point(50, 215)
         Me.Label50.Name = "Label50"
         Me.Label50.Size = New System.Drawing.Size(99, 13)
         Me.Label50.TabIndex = 91226
@@ -1431,10 +1471,11 @@ Partial Class Options
         '
         'Label51
         '
-        Me.Label51.AutoSize = True
+        Me.Label51.AutoSize = False
+        Me.Label51.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label51.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label51.ForeColor = System.Drawing.Color.Black
-        Me.Label51.Location = New System.Drawing.Point(45, 188)
+        Me.Label51.Location = New System.Drawing.Point(52, 188)
         Me.Label51.Name = "Label51"
         Me.Label51.Size = New System.Drawing.Size(97, 13)
         Me.Label51.TabIndex = 91227
@@ -1487,10 +1528,11 @@ Partial Class Options
         '
         'Label26
         '
-        Me.Label26.AutoSize = True
+        Me.Label26.AutoSize = False
+        Me.Label26.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label26.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label26.ForeColor = System.Drawing.Color.Black
-        Me.Label26.Location = New System.Drawing.Point(49, 161)
+        Me.Label26.Location = New System.Drawing.Point(52, 161)
         Me.Label26.Name = "Label26"
         Me.Label26.Size = New System.Drawing.Size(97, 13)
         Me.Label26.TabIndex = 91205
@@ -1498,10 +1540,11 @@ Partial Class Options
         '
         'Label27
         '
-        Me.Label27.AutoSize = True
+        Me.Label27.AutoSize = False
+        Me.Label27.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label27.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label27.ForeColor = System.Drawing.Color.Black
-        Me.Label27.Location = New System.Drawing.Point(6, 134)
+        Me.Label27.Location = New System.Drawing.Point(12, 134)
         Me.Label27.Name = "Label27"
         Me.Label27.Size = New System.Drawing.Size(137, 13)
         Me.Label27.TabIndex = 91203
@@ -1526,10 +1569,11 @@ Partial Class Options
         '
         'Label28
         '
-        Me.Label28.AutoSize = True
+        Me.Label28.AutoSize = False
+        Me.Label28.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label28.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label28.ForeColor = System.Drawing.Color.Black
-        Me.Label28.Location = New System.Drawing.Point(65, 107)
+        Me.Label28.Location = New System.Drawing.Point(67, 107)
         Me.Label28.Name = "Label28"
         Me.Label28.Size = New System.Drawing.Size(82, 13)
         Me.Label28.TabIndex = 91198
@@ -1554,10 +1598,11 @@ Partial Class Options
         '
         'Label29
         '
-        Me.Label29.AutoSize = True
+        Me.Label29.AutoSize = False
+        Me.Label29.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label29.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label29.ForeColor = System.Drawing.Color.Black
-        Me.Label29.Location = New System.Drawing.Point(33, 80)
+        Me.Label29.Location = New System.Drawing.Point(40, 80)
         Me.Label29.Name = "Label29"
         Me.Label29.Size = New System.Drawing.Size(109, 13)
         Me.Label29.TabIndex = 91196
@@ -1610,10 +1655,11 @@ Partial Class Options
         '
         'Label31
         '
-        Me.Label31.AutoSize = True
+        Me.Label31.AutoSize = False
+        Me.Label31.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label31.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label31.ForeColor = System.Drawing.Color.Black
-        Me.Label31.Location = New System.Drawing.Point(25, 53)
+        Me.Label31.Location = New System.Drawing.Point(27, 53)
         Me.Label31.Name = "Label31"
         Me.Label31.Size = New System.Drawing.Size(122, 13)
         Me.Label31.TabIndex = 91179
@@ -1663,10 +1709,11 @@ Partial Class Options
         '
         'Label52
         '
-        Me.Label52.AutoSize = True
+        Me.Label52.AutoSize = False
+        Me.Label52.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label52.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label52.ForeColor = System.Drawing.Color.Black
-        Me.Label52.Location = New System.Drawing.Point(48, 215)
+        Me.Label52.Location = New System.Drawing.Point(50, 215)
         Me.Label52.Name = "Label52"
         Me.Label52.Size = New System.Drawing.Size(99, 13)
         Me.Label52.TabIndex = 91226
@@ -1674,10 +1721,11 @@ Partial Class Options
         '
         'Label54
         '
-        Me.Label54.AutoSize = True
+        Me.Label54.AutoSize = False
+        Me.Label54.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label54.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.Label54.ForeColor = System.Drawing.Color.Black
-        Me.Label54.Location = New System.Drawing.Point(49, 190)
+        Me.Label54.Location = New System.Drawing.Point(52, 190)
         Me.Label54.Name = "Label54"
         Me.Label54.Size = New System.Drawing.Size(97, 13)
         Me.Label54.TabIndex = 91227
@@ -1730,10 +1778,11 @@ Partial Class Options
         '
         'Label32
         '
-        Me.Label32.AutoSize = True
+        Me.Label32.AutoSize = False
+        Me.Label32.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label32.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label32.ForeColor = System.Drawing.Color.Black
-        Me.Label32.Location = New System.Drawing.Point(53, 162)
+        Me.Label32.Location = New System.Drawing.Point(52, 162)
         Me.Label32.Name = "Label32"
         Me.Label32.Size = New System.Drawing.Size(97, 13)
         Me.Label32.TabIndex = 91205
@@ -1741,10 +1790,11 @@ Partial Class Options
         '
         'Label33
         '
-        Me.Label33.AutoSize = True
+        Me.Label33.AutoSize = False
+        Me.Label33.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label33.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label33.ForeColor = System.Drawing.Color.Black
-        Me.Label33.Location = New System.Drawing.Point(10, 137)
+        Me.Label33.Location = New System.Drawing.Point(12, 137)
         Me.Label33.Name = "Label33"
         Me.Label33.Size = New System.Drawing.Size(137, 13)
         Me.Label33.TabIndex = 91203
@@ -1769,10 +1819,11 @@ Partial Class Options
         '
         'Label34
         '
-        Me.Label34.AutoSize = True
+        Me.Label34.AutoSize = False
+        Me.Label34.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label34.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label34.ForeColor = System.Drawing.Color.Black
-        Me.Label34.Location = New System.Drawing.Point(69, 109)
+        Me.Label34.Location = New System.Drawing.Point(67, 109)
         Me.Label34.Name = "Label34"
         Me.Label34.Size = New System.Drawing.Size(82, 13)
         Me.Label34.TabIndex = 91198
@@ -1797,10 +1848,11 @@ Partial Class Options
         '
         'Label36
         '
-        Me.Label36.AutoSize = True
+        Me.Label36.AutoSize = False
+        Me.Label36.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label36.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label36.ForeColor = System.Drawing.Color.Black
-        Me.Label36.Location = New System.Drawing.Point(37, 81)
+        Me.Label36.Location = New System.Drawing.Point(40, 81)
         Me.Label36.Name = "Label36"
         Me.Label36.Size = New System.Drawing.Size(109, 13)
         Me.Label36.TabIndex = 91196
@@ -1853,10 +1905,11 @@ Partial Class Options
         '
         'Label38
         '
-        Me.Label38.AutoSize = True
+        Me.Label38.AutoSize = False
+        Me.Label38.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label38.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label38.ForeColor = System.Drawing.Color.Black
-        Me.Label38.Location = New System.Drawing.Point(29, 53)
+        Me.Label38.Location = New System.Drawing.Point(27, 53)
         Me.Label38.Name = "Label38"
         Me.Label38.Size = New System.Drawing.Size(122, 13)
         Me.Label38.TabIndex = 91179
@@ -1964,10 +2017,11 @@ Partial Class Options
         '
         'Label57
         '
-        Me.Label57.AutoSize = True
+        Me.Label57.AutoSize = False
+        Me.Label57.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label57.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label57.ForeColor = System.Drawing.Color.Black
-        Me.Label57.Location = New System.Drawing.Point(51, 162)
+        Me.Label57.Location = New System.Drawing.Point(47, 162)
         Me.Label57.Name = "Label57"
         Me.Label57.Size = New System.Drawing.Size(102, 13)
         Me.Label57.TabIndex = 91205
@@ -1975,10 +2029,11 @@ Partial Class Options
         '
         'Label58
         '
-        Me.Label58.AutoSize = True
+        Me.Label58.AutoSize = False
+        Me.Label58.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label58.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label58.ForeColor = System.Drawing.Color.Black
-        Me.Label58.Location = New System.Drawing.Point(22, 137)
+        Me.Label58.Location = New System.Drawing.Point(20, 137)
         Me.Label58.Name = "Label58"
         Me.Label58.Size = New System.Drawing.Size(129, 13)
         Me.Label58.TabIndex = 91203
@@ -2003,10 +2058,11 @@ Partial Class Options
         '
         'Label60
         '
-        Me.Label60.AutoSize = True
+        Me.Label60.AutoSize = False
+        Me.Label60.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label60.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label60.ForeColor = System.Drawing.Color.Black
-        Me.Label60.Location = New System.Drawing.Point(44, 109)
+        Me.Label60.Location = New System.Drawing.Point(43, 109)
         Me.Label60.Name = "Label60"
         Me.Label60.Size = New System.Drawing.Size(106, 13)
         Me.Label60.TabIndex = 91198
@@ -2031,7 +2087,8 @@ Partial Class Options
         '
         'Label61
         '
-        Me.Label61.AutoSize = True
+        Me.Label61.AutoSize = False
+        Me.Label61.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label61.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label61.ForeColor = System.Drawing.Color.Black
         Me.Label61.Location = New System.Drawing.Point(52, 81)
@@ -2087,10 +2144,11 @@ Partial Class Options
         '
         'Label63
         '
-        Me.Label63.AutoSize = True
+        Me.Label63.AutoSize = False
+        Me.Label63.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label63.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label63.ForeColor = System.Drawing.Color.Black
-        Me.Label63.Location = New System.Drawing.Point(37, 53)
+        Me.Label63.Location = New System.Drawing.Point(34, 53)
         Me.Label63.Name = "Label63"
         Me.Label63.Size = New System.Drawing.Size(115, 13)
         Me.Label63.TabIndex = 91179
@@ -2147,10 +2205,11 @@ Partial Class Options
         '
         'Label55
         '
-        Me.Label55.AutoSize = True
+        Me.Label55.AutoSize = False
+        Me.Label55.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label55.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label55.ForeColor = System.Drawing.Color.Black
-        Me.Label55.Location = New System.Drawing.Point(51, 162)
+        Me.Label55.Location = New System.Drawing.Point(47, 165)
         Me.Label55.Name = "Label55"
         Me.Label55.Size = New System.Drawing.Size(102, 13)
         Me.Label55.TabIndex = 91205
@@ -2158,10 +2217,11 @@ Partial Class Options
         '
         'Label64
         '
-        Me.Label64.AutoSize = True
+        Me.Label64.AutoSize = False
+        Me.Label64.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label64.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label64.ForeColor = System.Drawing.Color.Black
-        Me.Label64.Location = New System.Drawing.Point(22, 137)
+        Me.Label64.Location = New System.Drawing.Point(20, 140)
         Me.Label64.Name = "Label64"
         Me.Label64.Size = New System.Drawing.Size(129, 13)
         Me.Label64.TabIndex = 91203
@@ -2186,10 +2246,11 @@ Partial Class Options
         '
         'Label65
         '
-        Me.Label65.AutoSize = True
+        Me.Label65.AutoSize = False
+        Me.Label65.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label65.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label65.ForeColor = System.Drawing.Color.Black
-        Me.Label65.Location = New System.Drawing.Point(44, 109)
+        Me.Label65.Location = New System.Drawing.Point(43, 112)
         Me.Label65.Name = "Label65"
         Me.Label65.Size = New System.Drawing.Size(106, 13)
         Me.Label65.TabIndex = 91198
@@ -2214,10 +2275,11 @@ Partial Class Options
         '
         'Label66
         '
-        Me.Label66.AutoSize = True
+        Me.Label66.AutoSize = False
+        Me.Label66.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label66.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label66.ForeColor = System.Drawing.Color.Black
-        Me.Label66.Location = New System.Drawing.Point(52, 81)
+        Me.Label66.Location = New System.Drawing.Point(52, 84)
         Me.Label66.Name = "Label66"
         Me.Label66.Size = New System.Drawing.Size(97, 13)
         Me.Label66.TabIndex = 91196
@@ -2270,10 +2332,11 @@ Partial Class Options
         '
         'Label68
         '
-        Me.Label68.AutoSize = True
+        Me.Label68.AutoSize = False
+        Me.Label68.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label68.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label68.ForeColor = System.Drawing.Color.Black
-        Me.Label68.Location = New System.Drawing.Point(37, 53)
+        Me.Label68.Location = New System.Drawing.Point(34, 56)
         Me.Label68.Name = "Label68"
         Me.Label68.Size = New System.Drawing.Size(115, 13)
         Me.Label68.TabIndex = 91179
@@ -2302,6 +2365,8 @@ Partial Class Options
         Me.Panel8.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
         Me.Panel8.Controls.Add(Me.Label83)
         Me.Panel8.Controls.Add(Me.cbPreviewClose)
+        Me.Panel8.Controls.Add(Me.Label84)
+        Me.Panel8.Controls.Add(Me.cbLedgerOpeningTotal)
         Me.Panel8.Controls.Add(Me.Label82)
         Me.Panel8.Controls.Add(Me.cbSlipMethod)
         Me.Panel8.Controls.Add(Me.Label81)
@@ -2317,15 +2382,71 @@ Partial Class Options
         Me.Panel8.Controls.Add(Me.cbMargin)
         Me.Panel8.Location = New System.Drawing.Point(358, 552)
         Me.Panel8.Name = "Panel8"
-        Me.Panel8.Size = New System.Drawing.Size(690, 89)
+        Me.Panel8.Size = New System.Drawing.Size(690, 112)
         Me.Panel8.TabIndex = 91229
+        '
+        'Label83
+        '
+        Me.Label83.AutoSize = False
+        Me.Label83.TextAlign = System.Drawing.ContentAlignment.MiddleRight
+        Me.Label83.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
+        Me.Label83.ForeColor = System.Drawing.Color.Black
+        Me.Label83.Location = New System.Drawing.Point(321, 16)
+        Me.Label83.Name = "Label83"
+        Me.Label83.Size = New System.Drawing.Size(115, 13)
+        Me.Label83.TabIndex = 91202
+        Me.Label83.Text = "Preview Auto Close :"
+        '
+        'cbPreviewClose
+        '
+        Me.cbPreviewClose.BackColor = System.Drawing.Color.FromArgb(CType(CType(236, Byte), Integer), CType(CType(248, Byte), Integer), CType(CType(241, Byte), Integer))
+        Me.cbPreviewClose.DropDownHeight = 100
+        Me.cbPreviewClose.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cbPreviewClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.cbPreviewClose.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cbPreviewClose.ForeColor = System.Drawing.Color.Black
+        Me.cbPreviewClose.FormattingEnabled = True
+        Me.cbPreviewClose.IntegralHeight = False
+        Me.cbPreviewClose.Items.AddRange(New Object() {"Yes", "No"})
+        Me.cbPreviewClose.Location = New System.Drawing.Point(442, 12)
+        Me.cbPreviewClose.Margin = New System.Windows.Forms.Padding(4, 3, 4, 3)
+        Me.cbPreviewClose.Name = "cbPreviewClose"
+        Me.cbPreviewClose.Size = New System.Drawing.Size(68, 22)
+        Me.cbPreviewClose.TabIndex = 91201
+        '
+        'Label84
+        '
+        Me.Label84.AutoSize = False
+        Me.Label84.TextAlign = System.Drawing.ContentAlignment.MiddleRight
+        Me.Label84.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
+        Me.Label84.ForeColor = System.Drawing.Color.Black
+        Me.Label84.Location = New System.Drawing.Point(7, 84)
+        Me.Label84.Name = "Label84"
+        Me.Label84.Size = New System.Drawing.Size(146, 13)
+        Me.Label84.TabIndex = 91204
+        Me.Label84.Text = "Ledger Opening in Totals :"
+        '
+        'cbLedgerOpeningTotal
+        '
+        Me.cbLedgerOpeningTotal.BackColor = System.Drawing.Color.FromArgb(CType(CType(236, Byte), Integer), CType(CType(248, Byte), Integer), CType(CType(241, Byte), Integer))
+        Me.cbLedgerOpeningTotal.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cbLedgerOpeningTotal.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.cbLedgerOpeningTotal.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.cbLedgerOpeningTotal.ForeColor = System.Drawing.Color.Black
+        Me.cbLedgerOpeningTotal.FormattingEnabled = True
+        Me.cbLedgerOpeningTotal.Items.AddRange(New Object() {"No", "Yes"})
+        Me.cbLedgerOpeningTotal.Location = New System.Drawing.Point(159, 81)
+        Me.cbLedgerOpeningTotal.Name = "cbLedgerOpeningTotal"
+        Me.cbLedgerOpeningTotal.Size = New System.Drawing.Size(68, 22)
+        Me.cbLedgerOpeningTotal.TabIndex = 91203
         '
         'Label82
         '
-        Me.Label82.AutoSize = True
+        Me.Label82.AutoSize = False
+        Me.Label82.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label82.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label82.ForeColor = System.Drawing.Color.Black
-        Me.Label82.Location = New System.Drawing.Point(11, 13)
+        Me.Label82.Location = New System.Drawing.Point(12, 13)
         Me.Label82.Name = "Label82"
         Me.Label82.Size = New System.Drawing.Size(107, 13)
         Me.Label82.TabIndex = 91200
@@ -2350,10 +2471,11 @@ Partial Class Options
         '
         'Label81
         '
-        Me.Label81.AutoSize = True
+        Me.Label81.AutoSize = False
+        Me.Label81.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label81.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label81.ForeColor = System.Drawing.Color.Black
-        Me.Label81.Location = New System.Drawing.Point(512, 16)
+        Me.Label81.Location = New System.Drawing.Point(510, 16)
         Me.Label81.Name = "Label81"
         Me.Label81.Size = New System.Drawing.Size(97, 13)
         Me.Label81.TabIndex = 91198
@@ -2378,10 +2500,11 @@ Partial Class Options
         '
         'Label80
         '
-        Me.Label80.AutoSize = True
+        Me.Label80.AutoSize = False
+        Me.Label80.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label80.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label80.ForeColor = System.Drawing.Color.Black
-        Me.Label80.Location = New System.Drawing.Point(535, 55)
+        Me.Label80.Location = New System.Drawing.Point(532, 55)
         Me.Label80.Name = "Label80"
         Me.Label80.Size = New System.Drawing.Size(75, 13)
         Me.Label80.TabIndex = 91196
@@ -2406,10 +2529,11 @@ Partial Class Options
         '
         'Label74
         '
-        Me.Label74.AutoSize = True
+        Me.Label74.AutoSize = False
+        Me.Label74.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label74.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label74.ForeColor = System.Drawing.Color.Black
-        Me.Label74.Location = New System.Drawing.Point(344, 54)
+        Me.Label74.Location = New System.Drawing.Point(341, 54)
         Me.Label74.Name = "Label74"
         Me.Label74.Size = New System.Drawing.Size(71, 13)
         Me.Label74.TabIndex = 91194
@@ -2434,10 +2558,11 @@ Partial Class Options
         '
         'Label73
         '
-        Me.Label73.AutoSize = True
+        Me.Label73.AutoSize = False
+        Me.Label73.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label73.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label73.ForeColor = System.Drawing.Color.Black
-        Me.Label73.Location = New System.Drawing.Point(167, 55)
+        Me.Label73.Location = New System.Drawing.Point(165, 55)
         Me.Label73.Name = "Label73"
         Me.Label73.Size = New System.Drawing.Size(65, 13)
         Me.Label73.TabIndex = 91192
@@ -2465,7 +2590,7 @@ Partial Class Options
         Me.Label78.AutoSize = True
         Me.Label78.Font = New System.Drawing.Font("Times New Roman", 14.0!, System.Drawing.FontStyle.Bold)
         Me.Label78.ForeColor = System.Drawing.Color.Black
-        Me.Label78.Location = New System.Drawing.Point(206, 9)
+        Me.Label78.Location = New System.Drawing.Point(190, 9)
         Me.Label78.Name = "Label78"
         Me.Label78.Size = New System.Drawing.Size(127, 22)
         Me.Label78.TabIndex = 91190
@@ -2473,10 +2598,11 @@ Partial Class Options
         '
         'Label79
         '
-        Me.Label79.AutoSize = True
+        Me.Label79.AutoSize = False
+        Me.Label79.TextAlign = System.Drawing.ContentAlignment.MiddleRight
         Me.Label79.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
         Me.Label79.ForeColor = System.Drawing.Color.Black
-        Me.Label79.Location = New System.Drawing.Point(7, 55)
+        Me.Label79.Location = New System.Drawing.Point(20, 55)
         Me.Label79.Name = "Label79"
         Me.Label79.Size = New System.Drawing.Size(99, 13)
         Me.Label79.TabIndex = 91179
@@ -2499,40 +2625,11 @@ Partial Class Options
         Me.cbMargin.Size = New System.Drawing.Size(37, 22)
         Me.cbMargin.TabIndex = 0
         '
-        'Label83
-        '
-        Me.Label83.AutoSize = True
-        Me.Label83.Font = New System.Drawing.Font("Times New Roman", 8.0!, System.Drawing.FontStyle.Bold)
-        Me.Label83.ForeColor = System.Drawing.Color.Black
-        Me.Label83.Location = New System.Drawing.Point(329, 16)
-        Me.Label83.Name = "Label83"
-        Me.Label83.Size = New System.Drawing.Size(115, 13)
-        Me.Label83.TabIndex = 91202
-        Me.Label83.Text = "Preview Auto Close :"
-        '
-        'cbPreviewClose
-        '
-        Me.cbPreviewClose.BackColor = System.Drawing.Color.FromArgb(CType(CType(236, Byte), Integer), CType(CType(248, Byte), Integer), CType(CType(241, Byte), Integer))
-        Me.cbPreviewClose.DropDownHeight = 100
-        Me.cbPreviewClose.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
-        Me.cbPreviewClose.FlatStyle = System.Windows.Forms.FlatStyle.Flat
-        Me.cbPreviewClose.Font = New System.Drawing.Font("Times New Roman", 8.25!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.cbPreviewClose.ForeColor = System.Drawing.Color.Black
-        Me.cbPreviewClose.FormattingEnabled = True
-        Me.cbPreviewClose.IntegralHeight = False
-        Me.cbPreviewClose.Items.AddRange(New Object() {"Yes", "No"})
-        Me.cbPreviewClose.Location = New System.Drawing.Point(442, 12)
-        Me.cbPreviewClose.Margin = New System.Windows.Forms.Padding(4, 3, 4, 3)
-        Me.cbPreviewClose.Name = "cbPreviewClose"
-        Me.cbPreviewClose.Size = New System.Drawing.Size(68, 22)
-        Me.cbPreviewClose.TabIndex = 91201
-        '
         'Options
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-        Me.ClientSize = New System.Drawing.Size(1196, 653)
-        Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Sizable
+        Me.ClientSize = New System.Drawing.Size(1196, 676)
         Me.Controls.Add(Me.Panel8)
         Me.Controls.Add(Me.Panel7)
         Me.Controls.Add(Me.Panel6)
@@ -2730,4 +2827,6 @@ Partial Class Options
     Friend WithEvents cbSlipMethod As System.Windows.Forms.ComboBox
     Friend WithEvents Label83 As System.Windows.Forms.Label
     Friend WithEvents cbPreviewClose As System.Windows.Forms.ComboBox
+    Friend WithEvents Label84 As System.Windows.Forms.Label
+    Friend WithEvents cbLedgerOpeningTotal As System.Windows.Forms.ComboBox
 End Class
