@@ -121,9 +121,21 @@ Public Class Login
         Dim hasCoreAccess As Boolean = File.Exists(coreAccessPath)
 
         If hasCoreAccess Then
-            If Not AccentStorageHelper.IsLicenseUsable() Then
+            Dim licenseUsable As Boolean = AccentStorageHelper.IsLicenseUsable()
+            Dim cachedBlock As Boolean = AccentStorageHelper.IsLocallyBlocked()
+            AccentStorageHelper.LogLoginLicenseGate(coreAccessPath, licenseUsable, cachedBlock, AccentStorageHelper.LastLicenseError)
+            ' IsLicenseUsable has already applied the authoritative online CRM
+            ' result, or the cached block when CRM is unreachable. Do not gate
+            ' a successful online-unblocked result a second time with a stale
+            ' is_blocked value if saving the refreshed cache failed.
+            If Not licenseUsable Then
                 If AccentStorageHelper.LastLicenseError = "released" OrElse
                    AccentStorageHelper.LastLicenseError = "not_authorized" Then
+                    ShowApplyLicense()
+                    Exit Sub
+                End If
+                If AccentStorageHelper.LastLicenseError = "verification_error" Then
+                    MsgBox("License status could not be verified with CRM. Check the CRM service and try again.", vbCritical, "License Verification Failed")
                     ShowApplyLicense()
                     Exit Sub
                 End If

@@ -10,21 +10,30 @@ Public Class SystemInfo
         Me.BackColor = Color.GhostWhite : Me.KeyPreview = True
 
 
-        txtMacAddress.Text = ClsCommon.GetMacAddress()
+        txtMacAddress.Text = SafeRead(Function() ClsCommon.GetMacAddress())
         ' MsgBox("A")
-        txtHostName.Text = ClsCommon.GetHostName()
+        txtHostName.Text = SafeRead(Function() ClsCommon.GetHostName())
         'MsgBox("B")
         ' txtIPAddress.Text = ClsCommon.GetIPAddress()
         'MsgBox("C")
-        txtOSName.Text = ClsCommon.GetOSName()
+        txtOSName.Text = SafeRead(Function() ClsCommon.GetOSName())
         'MsgBox("D")
-        txtInternetCheck.Text = ClsCommon.IsInternetConnect()
+        txtInternetCheck.Text = SafeRead(Function() Convert.ToString(ClsCommon.IsInternetConnect()))
         'MsgBox("E")
-        txtMotherBoard.Text = ClsCommon.MotherboardSerialNumber()
+        txtMotherBoard.Text = SafeRead(Function() ClsCommon.MotherboardSerialNumber())
         'MsgBox("F")
-        txtHardDiskSerial.Text = ClsCommon.HardDiskSerialNumber()
+        txtBiosSerial.Text = SafeRead(Function() ClsCommon.BiosSerialNumber())
+        txtHardDiskSerial.Text = SafeRead(Function() ClsCommon.HardDiskSerialNumber())
         'MsgBox("G")
     End Sub
+
+    Private Function SafeRead(reader As Func(Of String)) As String
+        Try
+            Return If(reader(), String.Empty)
+        Catch
+            Return String.Empty
+        End Try
+    End Function
 
     Private Sub GenericResponsiveFormScaler_Load(ByVal sender As Object, ByVal e As EventArgs) Handles MyBase.Load
         GenericResponsiveFormScaler.Bind(Me)

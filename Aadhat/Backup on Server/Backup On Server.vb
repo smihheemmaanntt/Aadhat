@@ -13,6 +13,7 @@ Public Class Backup_On_Server
     Dim OringinalPath As String
     Dim ClsCommon As CommonClass = New CommonClass()
     Private isClosingForBackup As Boolean = False
+    Public Property CloseApplicationOnClose As Boolean = True
     Private Const ExternalBackupRegistryKey As String = "Software\Aadhat\Backup"
     Private Const ExternalBackupDriveValue As String = "DefaultDrive"
     Private Const ExternalBackupGoogleValue As String = "BackupToGoogleDrive"
@@ -59,11 +60,15 @@ Public Class Backup_On_Server
     End Sub
 
     Private Sub Backup_On_Server_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
+        If Not CloseApplicationOnClose Then Return
         If isClosingForBackup Then Exit Sub
         isClosingForBackup = True
         ' Refresh the local BackupGoogle archive before the application exits.
         ZipBackup()
-        Application.Exit()
+        ' MainScreenForm handles the application shutdown when it is closed.
+        ' Calling Application.Exit here re-enters FormClosing for every open
+        ' form while WinForms is already processing this close, which can
+        ' mutate Application.OpenForms during its enumeration.
     End Sub
 
     Private Sub Backup_On_Server_KeyDown(sender As Object, e As KeyEventArgs) Handles Me.KeyDown
@@ -411,7 +416,7 @@ Public Class Backup_On_Server
     End Sub
 
     Private Sub btnClose_Click(sender As Object, e As EventArgs) Handles btnClose.Click
-        Me.Close()
+        ZipBackup() : Me.Close()
     End Sub
 
     Private Sub btnExternalBackup_Click(sender As Object, e As EventArgs) Handles btnExternalBackup.Click

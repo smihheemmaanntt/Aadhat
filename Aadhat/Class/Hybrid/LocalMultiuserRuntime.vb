@@ -50,7 +50,7 @@ End Class
 Public Class LocalMultiuserRuntime
     Public Shared Function LicenseSummary() As LocalMultiuserLicenseSummary
         Dim summary As New LocalMultiuserLicenseSummary()
-        summary.CurrentBoardId = AccentStorageHelper.GetMotherboardID()
+        summary.CurrentBoardId = AccentStorageHelper.GetLicenseBoardID()
         summary.AllowedPcCount = 1
         summary.RegisteredPcCount = 0
         summary.LanAllowed = False

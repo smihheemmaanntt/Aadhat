@@ -92,8 +92,9 @@ Public Class WinHttpHelper
             http.Open("GET", url, False)
 
             If fastFail Then
-                ' Login license refresh is best-effort; do not stall offline startup.
-                http.SetTimeouts(500, 500, 500, 500)
+                ' BIOS-aware login checks need normal DNS/TLS/server response
+                ' time while still bounding startup delay when the PC is offline.
+                http.SetTimeouts(3000, 3000, 3000, 5000)
             Else
                 http.SetTimeouts(10000, 15000, 30000, 30000)
             End If
@@ -112,6 +113,33 @@ Public Class WinHttpHelper
 
     End Function
 
+    ' Returns both body and HTTP status so the login gate can distinguish a
+    ' CRM response/error from a network failure (which uses the cached flag).
+    Public Shared Function GetData(
+        ByVal url As String,
+        ByRef responseStatus As Integer,
+        ByVal fastFail As Boolean
+    ) As String
+        responseStatus = 0
+        Try
+            Dim http As Object = CreateObject("WinHttp.WinHttpRequest.5.1")
+            http.Option(4) = 13056
+            ApplySecureProtocolFallback(http)
+            http.Open("GET", url, False)
+            If fastFail Then
+                http.SetTimeouts(3000, 3000, 3000, 5000)
+            Else
+                http.SetTimeouts(10000, 15000, 30000, 30000)
+            End If
+            http.SetRequestHeader("User-Agent", "Aadhat/1.0")
+            http.SetRequestHeader("Accept", "application/json")
+            http.Send()
+            responseStatus = CInt(http.Status)
+            Return Convert.ToString(http.ResponseText)
+        Catch
+            Return ""
+        End Try
+    End Function
     Public Shared Function IsUrlResponding(
         ByVal url As String,
         ByVal fastFail As Boolean
@@ -123,7 +151,7 @@ Public Class WinHttpHelper
             http.Open("GET", url, False)
 
             If fastFail Then
-                http.SetTimeouts(500, 500, 500, 500)
+                http.SetTimeouts(3000, 3000, 3000, 5000)
             Else
                 http.SetTimeouts(10000, 15000, 30000, 30000)
             End If

@@ -404,15 +404,11 @@ Public Class Super_Sale
 
     Private Sub VNumber()
         Dim maxInvoiceID As Integer = Val(clsFun.ExecScalarInt("Select Max(InvoiceID) AS NumberOfProducts FROM Vouchers Where TransType='" & Me.Text & "'"))
-        If vno = maxInvoiceID AndAlso maxInvoiceID <> 0 Then
-            vno = clsFun.ExecScalarInt("Select Count(ID) AS NumberOfProducts FROM Vouchers Where TransType='" & Me.Text & "'")
-            txtVoucherNo.Text = vno + 1
-            txtInvoiceID.Text = vno + 1
-        Else
-            vno = maxInvoiceID
-            txtVoucherNo.Text = vno + 1
-            txtInvoiceID.Text = vno + 1
-        End If
+        'Always advance from the highest saved invoice number. Count(ID) can
+        'repeat an existing number after deletions or gaps in the sequence.
+        vno = maxInvoiceID
+        txtVoucherNo.Text = vno + 1
+        txtInvoiceID.Text = vno + 1
     End Sub
 
     Private Sub rowColums()
@@ -2417,25 +2413,36 @@ Public Class Super_Sale
     Private Sub BtnSave_Click(sender As Object, e As EventArgs) Handles BtnSave.Click
         TempRowColumn() : txtEntryDate.Focus()
         If dg1.RowCount = 0 Then MsgBox("There is no record to Save / Update...", vbOKOnly, "Empty") : Exit Sub
-        If BtnSave.Text = "&Save" Then
+        Dim isNewVoucher As Boolean = (BtnSave.Text = "&Save")
+        Dim saveSucceeded As Boolean = False
+        If isNewVoucher Then
             Dim addSale As String = clsFun.ExecScalarStr("SELECT Save FROM UserRights AS UR INNER JOIN Users AS U ON UR.UserTypeID = U.UserTypeID Where UserName='" & MainScreenPicture.lblUser.Text & "' and EntryType='Sale'")
             If addSale <> "Y" Then MsgBox("You Don't Have Rights to Add Bills... " & vbNewLine & " Please Contact to Admin...", MsgBoxStyle.Critical, "Access Denied") : cleartxt() : cleartxtCharges() : FootertextClear() : Exit Sub
             ButtonControl() : Save() : ButtonControl()
+            saveSucceeded = (Val(txtid.Text) > 0)
         Else
             Dim ModifySale As String = clsFun.ExecScalarStr("SELECT Modify FROM UserRights AS UR INNER JOIN Users AS U ON UR.UserTypeID = U.UserTypeID Where UserName='" & MainScreenPicture.lblUser.Text & "' and EntryType='Sale'")
             If ModifySale <> "Y" Then MsgBox("You Don't Have Rights to Modify Bills... " & vbNewLine & " Please Contact to Admin...", MsgBoxStyle.Critical, "Access Denied") : cleartxt() : cleartxtCharges() : FootertextClear() : Exit Sub
             ButtonControl() : UpdateRecord() : ButtonControl()
+            saveSucceeded = (Val(txtid.Text) > 0)
         End If
-        If clsFun.ExecScalarStr("Select AskMannual from Controls ") = "Yes" Then
+        If Not saveSucceeded Then Exit Sub
+        Dim askToPrint As Boolean = (clsFun.ExecScalarStr("Select AskMannual from Controls ") = "Yes")
+        Dim shouldPrint As Boolean = False
+        If askToPrint Then
             Dim res = MessageBox.Show("Do you want to Print Supplier Bill...", "Print Invoice...", MessageBoxButtons.YesNo, MessageBoxIcon.Information)
-            If res = Windows.Forms.DialogResult.Yes Then
-                btnPrint.Enabled = True : btnPrint.PerformClick()
-            End If
+            shouldPrint = (res = Windows.Forms.DialogResult.Yes)
         End If
         'If Application.OpenForms().OfType(Of Super_Sale_Register).Any = True Then Super_Sale_Register.btnShow.PerformClick()
         If Application.OpenForms().OfType(Of Ledger).Any = True Then Ledger.btnShow.PerformClick()
         If Application.OpenForms().OfType(Of OutStanding_Amount_Only).Any = True Then OutStanding_Amount_Only.btnShow.PerformClick()
         If Application.OpenForms().OfType(Of Day_book).Any = True Then Day_book.btnShow.PerformClick()
+        'Print while the saved voucher ID and details are still loaded, then
+        'clear the entry exactly once for both Yes and No.
+        If shouldPrint AndAlso Val(txtid.Text) > 0 Then
+            btnPrint.Enabled = True
+            btnPrint.PerformClick()
+        End If
         cleartxt() : cleartxtCharges() : FootertextClear()
         dg1.Rows.Clear() : Dg2.Rows.Clear()
         BtnDelete.Enabled = False : BtnSave.Text = "&Save"
@@ -2536,16 +2543,9 @@ Public Class Super_Sale
     End Sub
 
     Private Sub btnPrint_Click(sender As Object, e As EventArgs) Handles btnPrint.Click
-        If Val(txtid.Text) > 0 Then
-            retrive2()
-        End If
-        If Val(txtid.Text) = 0 Then
+        If Val(txtid.Text) <= 0 Then
             MsgBox("If you want to Print. Save First Record.", vbOKOnly, "Save First")
-            Dim res = MessageBox.Show("Do you want to Save Bill", "Save First?", MessageBoxButtons.YesNo, MessageBoxIcon.Information)
-            If res = Windows.Forms.DialogResult.Yes Then
-                BtnSave.PerformClick()
-            Else
-            End If
+            Exit Sub
         ElseIf dg1.RowCount = 0 Then
             MsgBox("There is no record to Print...", vbOKOnly, "Empty")
             Exit Sub

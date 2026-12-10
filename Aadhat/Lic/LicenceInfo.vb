@@ -21,6 +21,7 @@ Public Class LicenceInfo
         txtMobile.Text = Trim(Safe(L.mobile1) & If(Safe(L.mobile2) <> "", ", " & Safe(L.mobile2), ""))
         txtEmail.Text = Safe(L.email)
         txtBoardID.Text = Safe(L.board_ids)
+        txtBiosID.Text = Safe(AccentStorageHelper.GetBiosID())
         txtPCName.Text = Safe(L.pc_name)
 
         txtCustomerID.Text = Safe(R.customer_code)
@@ -107,14 +108,20 @@ Public Class LicenceInfo
                 Date.TryParse(GetAnyProp(A, "amc_start", "amc_start_date"), st)
                 Date.TryParse(GetAnyProp(A, "amc_end", "amc_end_date"), en)
 
+                Dim amcDaysText As String = ""
+                Dim storedAmcDays As Integer
+                If Integer.TryParse(GetAnyProp(A, "amc_days"), storedAmcDays) AndAlso storedAmcDays > 0 Then
+                    amcDaysText = storedAmcDays & " Days"
+                ElseIf st <> Date.MinValue AndAlso en <> Date.MinValue AndAlso en >= st Then
+                    amcDaysText = DateDiff(DateInterval.Day, st, en) & " Days"
+                End If
+
                 dgvKeys.Rows.Add(
                     Safe(GetAnyProp(A, "license_key")),
                     "AMC",
                     FormatDate(GetAnyProp(A, "amc_start", "amc_start_date")),
                     FormatDate(GetAnyProp(A, "amc_end", "amc_end_date")),
-                    If(s <> Date.MinValue AndAlso en <> Date.MinValue,
-                       DateDiff(DateInterval.Day, st, en) & " Days",
-                       "")
+                    amcDaysText
                 )
             Next
         End If

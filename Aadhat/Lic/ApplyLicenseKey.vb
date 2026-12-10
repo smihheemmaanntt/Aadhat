@@ -23,7 +23,7 @@ Public Class ApplyLicenseKey
             Dim store = AccentStorageHelper.LoadStore()
             If store IsNot Nothing Then
                 Dim releasedSeat As Boolean = store.license_data IsNot Nothing AndAlso
-                    (String.IsNullOrEmpty(store.license_data.board_id) OrElse store.license_data.board_id.Trim() = "")
+                    String.IsNullOrEmpty(If(store.license_data.board_id, "").Trim()) AndAlso String.IsNullOrEmpty(If(store.license_data.bios_id, "").Trim())
 
                 ' A released local seat requires the customer to re-enter the
                 ' customer code; active seats keep their server-issued code locked.
@@ -43,17 +43,20 @@ Public Class ApplyLicenseKey
                 End If
             End If
 
-            ' 🔒 Disable ALL info fields
+            ' Keep existing profile values read-only, but allow missing values to
+            ' be entered so AMC and reactivation can complete the CRM profile.
             Dim seatReleased As Boolean = store IsNot Nothing AndAlso store.license_data IsNot Nothing AndAlso
-                (String.IsNullOrEmpty(store.license_data.board_id) OrElse store.license_data.board_id.Trim() = "")
+                String.IsNullOrEmpty(If(store.license_data.board_id, "").Trim()) AndAlso String.IsNullOrEmpty(If(store.license_data.bios_id, "").Trim())
             txtCustomerID.Enabled = seatReleased
-            txtFrimName.Enabled = False
-            txtfullAddress.Enabled = False
-            txtcity.Enabled = False
-            txtState.Enabled = False
-            txtMobile1.Enabled = False
-            txtMobile2.Enabled = False
-            txtEmail.Enabled = False
+            txtFrimName.Enabled = IsMissingProfileValue(txtFrimName.Text)
+            txtfullAddress.Enabled = IsMissingProfileValue(txtfullAddress.Text)
+            txtcity.Enabled = IsMissingProfileValue(txtcity.Text)
+            txtState.Enabled = IsMissingProfileValue(txtState.Text)
+            txtMobile1.Enabled = IsMissingProfileValue(txtMobile1.Text)
+            txtMobile2.Enabled = IsMissingProfileValue(txtMobile2.Text)
+            ' A released seat must be able to submit a new contact email.
+            ' Also allow filling the field on an older license that has no email yet.
+            txtEmail.Enabled = seatReleased OrElse String.IsNullOrEmpty(If(txtEmail.Text, "").Trim())
 
             ' 🔓 License / AMC key always enabled
             txtLicKey.Enabled = True
@@ -103,43 +106,21 @@ Public Class ApplyLicenseKey
         Panel5.Controls.Add(offlineActivationButton)
     End Sub
 
-   
+
 
     Private Sub GenerateOfflineActivationRequest()
-        Dim requiredFields As String() = {
-            txtFrimName.Text.Trim(), txtfullAddress.Text.Trim(), txtcity.Text.Trim(), txtState.Text.Trim(),
-            txtMobile1.Text.Trim(), txtMobile2.Text.Trim(), txtEmail.Text.Trim()
-        }
-        If requiredFields.Any(Function(value) String.IsNullOrEmpty(value) OrElse value.Trim() = "") Then
-            For Each field As TextBox In New TextBox() {txtFrimName, txtfullAddress, txtcity, txtState, txtMobile1, txtMobile2, txtEmail}
-                If String.IsNullOrEmpty(field.Text) OrElse field.Text.Trim() = "" Then field.Enabled = True
-            Next
-            MsgBox("Firm Name, Address, City, State, both Mobile fields, and Email are required for offline activation.", vbExclamation, "Details Required")
-            Return
-        End If
+        If Not RequireActivationDetails() Then Return
 
-        Dim validEmail As Boolean = False
-        Try
-            Dim emailAddress As New System.Net.Mail.MailAddress(txtEmail.Text.Trim())
-            validEmail = String.Equals(emailAddress.Address, txtEmail.Text.Trim(), StringComparison.OrdinalIgnoreCase)
-        Catch
-            validEmail = False
-        End Try
-        If Not validEmail Then
-            txtEmail.Enabled = True
-            MsgBox("Enter a valid Email address before creating the offline request.", vbExclamation, "Invalid Email")
-            txtEmail.Focus()
-            Return
-        End If
-
-        Dim boardId As String = AccentStorageHelper.GetMotherboardID().Trim()
+        Dim boardId As String = AccentStorageHelper.GetLicenseBoardID().Trim()
+        Dim biosId As String = AccentStorageHelper.GetBiosID().Trim()
         If boardId = "" OrElse String.IsNullOrEmpty(Environment.MachineName) OrElse Environment.MachineName.Trim() = "" Then
-            MsgBox("Aadhat could not read this PC's Board ID or PC Name. The request file was not created.", vbCritical, "PC Details Missing")
+            MsgBox("Aadhat could not read a valid motherboard or BIOS ID, or PC Name. The request file was not created.", vbCritical, "PC Details Missing")
             Return
         End If
 
         Dim requestData As New LicenseData With {
             .board_id = boardId,
+            .bios_id = biosId,
             .pc_name = Environment.MachineName,
             .firm_name = txtFrimName.Text.Trim(),
             .address = txtfullAddress.Text.Trim(),
@@ -165,6 +146,8 @@ Public Class ApplyLicenseKey
     End Sub
 
     Private Sub ImportOfflineLicenseFile()
+        If Not RequireValidEmail() Then Return
+
         Using dialog As New OpenFileDialog()
             dialog.Title = "Select the License File returned by CRM"
             dialog.Filter = "Aadhat license file (*.smx)|*.smx|All files (*.*)|*.*"
@@ -202,44 +185,75 @@ Public Class ApplyLicenseKey
         )
     End Function
 
-    Private Function ActivateBaseLicenseWithConfirmation(ByVal data As LicenseData) As CustomerActivationResponse
+    Private Function IsValidEmailAddress(value As String) As Boolean
+        Dim normalizedEmail As String = If(value, "").Trim()
+        If normalizedEmail = "" Then Return False
+
+        Try
+            Dim emailAddress As New System.Net.Mail.MailAddress(normalizedEmail)
+            Return String.Equals(emailAddress.Address, normalizedEmail, StringComparison.OrdinalIgnoreCase)
+        Catch
+            Return False
+        End Try
+    End Function
+
+    Private Function RequireValidEmail() As Boolean
+        Return RequireValidEmail(txtEmail.Text)
+    End Function
+
+    Private Function RequireValidEmail(ByVal value As String) As Boolean
+        If IsValidEmailAddress(value) Then Return True
+
+        txtEmail.Enabled = True
+        MsgBox("Enter a valid Email address before activating or importing a license.", vbExclamation, "Invalid Email")
+        txtEmail.Focus()
+        txtEmail.SelectAll()
+        Return False
+    End Function
+
+    Private Function RequireActivationDetails() As Boolean
+        Dim fields As TextBox() = {txtFrimName, txtfullAddress, txtcity, txtState, txtMobile1, txtMobile2}
+        Dim labels As String() = {"Company Name", "Full Address", "City", "State", "Mobile 1", "Mobile 2"}
+
+        For index As Integer = 0 To fields.Length - 1
+            If IsMissingProfileValue(fields(index).Text) Then
+                fields(index).Enabled = True
+                MsgBox("Please enter " & labels(index) & " before continuing.", vbExclamation, "Required Details")
+                fields(index).Focus()
+                fields(index).SelectAll()
+                Return False
+            End If
+        Next
+
+        Return RequireValidEmail(txtEmail.Text)
+    End Function
+
+    Private Function IsMissingProfileValue(ByVal value As String) As Boolean
+        Dim normalizedValue As String = If(value, "").Trim()
+        Return normalizedValue = "" OrElse String.Equals(normalizedValue, "Not Set", StringComparison.OrdinalIgnoreCase)
+    End Function
+
+    Private Function ActivateBaseLicense(ByVal data As LicenseData) As CustomerActivationResponse
         Dim rawResponse As String = AccentStorageHelper.SaveLicense(data)
         Dim response As CustomerActivationResponse = Nothing
         Try
             response = Newtonsoft.Json.JsonConvert.DeserializeObject(Of CustomerActivationResponse)(rawResponse)
         Catch
         End Try
-
-        If response IsNot Nothing AndAlso response.status = "confirmation_required" AndAlso
-           response.code = "RELEASED_SEAT_AVAILABLE" Then
-            Dim choice As MsgBoxResult = MsgBox(
-                "A released license seat is available. Do you want to activate this PC using the same license key?",
-                MsgBoxStyle.Question Or MsgBoxStyle.YesNo,
-                "License Seat Transfer"
-            )
-            If choice <> MsgBoxResult.Yes Then
-                Return response
-            End If
-
-            rawResponse = AccentStorageHelper.SaveLicense(data, True)
-            Try
-                response = Newtonsoft.Json.JsonConvert.DeserializeObject(Of CustomerActivationResponse)(rawResponse)
-            Catch
-                response = Nothing
-            End Try
-        End If
-
         Return response
     End Function
 
     Private Sub btnApply_Click(sender As Object, e As EventArgs) Handles btnApply.Click
 
         Dim inputKey As String = txtLicKey.Text.Trim()
+        Dim activationEmail As String = If(txtEmail.Text, "").Trim()
 
         If inputKey = "" Then
             MsgBox("Please enter License / AMC Key or Customer Code!", vbExclamation)
             Exit Sub
         End If
+
+        If Not RequireActivationDetails() Then Exit Sub
 
         Dim store = AccentStorageHelper.LoadStore()
         Dim filePath As String = Application.StartupPath & "\coreaccess.smx"
@@ -253,19 +267,16 @@ Public Class ApplyLicenseKey
         '-------------------------------
         If IsCustomerCode(inputKey) Then
 
-            Dim retrieved As Boolean = AccentStorageHelper.RetrieveLicense(inputKey)
-            If Not retrieved AndAlso AccentStorageHelper.LastLicenseError = "transfer_confirmation_required" Then
-                Dim choice As MsgBoxResult = MsgBox(
-                    "A released license seat is available. Do you want to activate this PC using the same license key?",
-                    MsgBoxStyle.Question Or MsgBoxStyle.YesNo,
-                    "License Seat Transfer"
-                )
-                If choice = MsgBoxResult.Yes Then
-                    retrieved = AccentStorageHelper.RetrieveLicense(inputKey, True)
-                Else
-                    AccentStorageHelper.LastLicenseError = "Transfer canceled. No license seat was changed."
-                End If
-            End If
+            Dim retrieved As Boolean = AccentStorageHelper.RetrieveLicenseWithEmail(
+                inputKey,
+                activationEmail,
+                False,
+                txtFrimName.Text.Trim(),
+                txtfullAddress.Text.Trim(),
+                txtcity.Text.Trim(),
+                txtState.Text.Trim(),
+                txtMobile1.Text.Trim(),
+                txtMobile2.Text.Trim())
 
             If retrieved Then
                 If AccentStorageHelper.IsLicenseUsable() Then
@@ -301,7 +312,7 @@ Public Class ApplyLicenseKey
         ' Do not let the cached base key silently reactivate it from this form.
         If store IsNot Nothing AndAlso store.license_data IsNot Nothing AndAlso
            String.Equals(inputKey, store.license_data.license_key, StringComparison.OrdinalIgnoreCase) Then
-            If String.IsNullOrEmpty(store.license_data.board_id) OrElse store.license_data.board_id.Trim() = "" Then
+            If String.IsNullOrEmpty(If(store.license_data.board_id, "").Trim()) AndAlso String.IsNullOrEmpty(If(store.license_data.bios_id, "").Trim()) Then
                 MsgBox("This PC's license seat was released. Enter the 6-digit customer code to retrieve it.",
                        vbInformation,
                        "Customer code required")
@@ -316,7 +327,7 @@ Public Class ApplyLicenseKey
         '==============================================================
         If Not File.Exists(filePath) Then
 
-            Dim boardId As String = AccentStorageHelper.GetMotherboardID()
+            Dim boardId As String = AccentStorageHelper.GetLicenseBoardID()
 
             If boardId = "" Then
                 MsgBox("Unable to read Motherboard ID. License cannot be activated.", vbCritical)
@@ -327,6 +338,7 @@ Public Class ApplyLicenseKey
                 .license_key = inputKey,
                 .product_id = 1,
                 .board_id = boardId,
+                .bios_id = AccentStorageHelper.GetBiosID(),
                 .pc_name = Environment.MachineName,
                 .firm_name = txtFrimName.Text,
                 .address = txtfullAddress.Text,
@@ -334,10 +346,10 @@ Public Class ApplyLicenseKey
                 .state = txtState.Text,
                 .mobile1 = txtMobile1.Text,
                 .mobile2 = txtMobile2.Text,
-                .email = txtEmail.Text
+                .email = txtEmail.Text.Trim()
             }
 
-            Dim respObj As CustomerActivationResponse = ActivateBaseLicenseWithConfirmation(data)
+            Dim respObj As CustomerActivationResponse = ActivateBaseLicense(data)
 
             If respObj Is Nothing Then
                 MsgBox("License server se valid response nahi mila. Internet/TLS setting check karke dubara try karein.", vbCritical)
@@ -362,7 +374,16 @@ Public Class ApplyLicenseKey
              .license_key = inputKey,
              .product_id = 1,
              .customer_code = store.response_data.customer_code,
-             .board_id = AccentStorageHelper.GetMotherboardID()
+             .board_id = AccentStorageHelper.GetLicenseBoardID(),
+             .bios_id = AccentStorageHelper.GetBiosID(),
+             .email = txtEmail.Text.Trim(),
+             .firm_name = txtFrimName.Text.Trim(),
+             .address = txtfullAddress.Text.Trim(),
+             .city = txtcity.Text.Trim(),
+             .state = txtState.Text.Trim(),
+             .mobile1 = txtMobile1.Text.Trim(),
+             .mobile2 = txtMobile2.Text.Trim(),
+             .pc_name = Environment.MachineName
         }
 
         Dim AMCresponse = AccentStorageHelper.SaveAmc(amcData)

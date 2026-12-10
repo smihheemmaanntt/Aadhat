@@ -79,26 +79,36 @@ Public Class Absent_Account_List
          " +(Select ifnull(Round(Sum(Amount),2),0) From Ledger Where AccountID=Accounts.ID and DC='D' and Ledger.Entrydate <='" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "'))  end) as  Restbal from Accounts Where RestBal<>0 " & condtion & " Order by AccountName ;"
         End If
         dt = clsFun.ExecDataTable(sql)
-        If Val(dt.Rows.Count) = Val(dg1.Rows.Count) Then Exit Sub
         If Val(dt.Rows.Count) > 20 Then dg1.Columns(5).Width = 150
         dg1.Rows.Clear()
+        Dim lessThanDays As Integer
+        Dim greaterThanDays As Integer
+        Dim useLessThan As Boolean = Integer.TryParse(txtLessDays.Text.Trim(), lessThanDays)
+        Dim useGreaterThan As Boolean = Integer.TryParse(txtGreaterDays.Text.Trim(), greaterThanDays)
+        If useLessThan AndAlso lessThanDays < 0 Then useLessThan = False
+        If useGreaterThan AndAlso greaterThanDays < 0 Then useGreaterThan = False
         For i = 0 To dt.Rows.Count - 1
             'Application.DoEvents()
-            lblRecordCount.Visible = True
-            lblRecordCount.Text = "Total Records : " & dt.Rows.Count
-            dg1.Rows.Add()
-            With dg1.Rows(i)
-                ' Application.DoEvents()
+            Dim lastdate As String = clsFun.ExecScalarStr("Select EntryDate From Ledger Where DC='C' and AccountID='" & Val(dt.Rows(i)("ID").ToString()) & "' And Entrydate <='" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "' Order by EntryDate Desc Limit 1 ")
+            Dim dueDays As Integer = -1
+            If lastdate <> "" Then
+                Dim LastDate1 As DateTime = CDate(lastdate).Date
+                Dim CurrDate As DateTime = CDate(txtEntryDate.Text).Date
+                dueDays = CInt(DateDiff(DateInterval.Day, LastDate1, CurrDate))
+            End If
+            If (useLessThan AndAlso (dueDays < 0 OrElse dueDays >= lessThanDays)) OrElse
+               (useGreaterThan AndAlso (dueDays < 0 OrElse dueDays <= greaterThanDays)) Then
+                Continue For
+            End If
+
+            Dim rowIndex As Integer = dg1.Rows.Add()
+            With dg1.Rows(rowIndex)
                 dg1.ClearSelection()
                 .Cells(0).Value = dt.Rows(i)("ID").ToString()
                 .Cells(1).Value = dt.Rows(i)("AccountName").ToString()
-                Dim lastdate As String = clsFun.ExecScalarStr("Select EntryDate From Ledger Where DC='C' and AccountID='" & Val(dt.Rows(i)("ID").ToString()) & "' And Entrydate <='" & CDate(txtEntryDate.Text).ToString("yyyy-MM-dd") & "' Order by EntryDate Desc Limit 1 ")
                 If lastdate <> "" Then
                     .Cells(2).Value = CDate(lastdate).ToString("dd-MM-yyyy")
-                    Dim LastDate1 As DateTime = CDate(lastdate).ToString("yyyy-MM-dd")
-                    Dim CurrDate As DateTime = CDate(txtEntryDate.Text).ToString("yyyy-MM-dd")
-                    ' = Date.Parse(CDate(txtEntryDate.Text).ToString("yyyy-MM-dd")).Day - Date.Parse(CDate(lastdate).ToString("yyyy-MM-dd")).Day
-                    .Cells(3).Value = DateDiff(DateInterval.Day, LastDate1, CurrDate)
+                    .Cells(3).Value = dueDays
                 End If
                 .Cells(4).Value = Format(Val(dt.Rows(i)("Opbal").ToString()), "0.00") & "  " & dt.Rows(i)("DC").ToString()
                 .Cells(5).Value = IIf(Val(dt.Rows(i)("Restbal").ToString()) > 0, Format(Val(dt.Rows(i)("Restbal").ToString()), "0.00") & " " & "Dr", Format(Math.Abs(Val(dt.Rows(i)("Restbal").ToString())), "0.00") & " " & "Cr")
@@ -114,6 +124,8 @@ Public Class Absent_Account_List
                 .Cells(5).Style.Alignment = DataGridViewContentAlignment.MiddleRight
             End With
         Next
+        lblRecordCount.Visible = True
+        lblRecordCount.Text = "Total Records : " & dg1.Rows.Count
         TxtGrandTotal.Text = Val(txtDebitBal.Text) - Val(txtCreditBal.Text)
         TxtGrandTotal.Text = IIf(Val(TxtGrandTotal.Text) > 0, Format(Val(TxtGrandTotal.Text), "0.00") & " " & "Dr", Format(Math.Abs(Val(TxtGrandTotal.Text)), "0.00") & " " & "Cr")
         ' pnlWait.Visible = False
@@ -122,6 +134,12 @@ Public Class Absent_Account_List
 
     Private Sub btnShow_Click(sender As Object, e As EventArgs) Handles btnShow.Click
         retrive()
+    End Sub
+    Private Sub txtDayFilter_KeyDown(sender As Object, e As KeyEventArgs) Handles txtLessDays.KeyDown, txtGreaterDays.KeyDown
+        If e.KeyCode = Keys.Enter Then
+            retrive()
+            e.SuppressKeyPress = True
+        End If
     End Sub
     Private Sub PrintRecord()
         Dim count As Integer = 0

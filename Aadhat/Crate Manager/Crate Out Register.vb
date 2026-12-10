@@ -51,11 +51,16 @@ Public Class Crate_Out_Register
     Private Sub retrive(Optional ByVal condtion As String = "")
         dg1.Rows.Clear()
         Dim dt As New DataTable
-        If CkHideOpBal.Checked = True Then
-            dt = clsFun.ExecDataTable("Select *,sum(qty)  as TotQty FROM CrateVoucher WHERE EntryDate Between '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "' and '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' and Cratetype = 'Crate Out' and TransType<>'Op Bal' " & condtion & " Group by EntryDate,AccountID,CrateID Order by EntryDate,Upper(AccountName),upper(CrateName)")
+        Dim sql As String = "Select *,qty as TotQty FROM CrateVoucher WHERE EntryDate Between '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "' and '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' and Cratetype = 'Crate Out'"
+        If CkHideOpBal.Checked Then sql &= " and TransType<>'Op Bal'"
+        sql &= condtion
+        If CkSeparateEntries.Checked Then
+            sql &= " Order by Voucherid"
         Else
-            dt = clsFun.ExecDataTable("Select *,sum(qty)  as TotQty FROM CrateVoucher WHERE EntryDate Between '" & CDate(txtFromDate.Text).ToString("yyyy-MM-dd") & "' and '" & CDate(txtToDate.Text).ToString("yyyy-MM-dd") & "' and Cratetype = 'Crate Out' " & condtion & " Group by EntryDate,AccountID,CrateID Order by EntryDate,Upper(AccountName),upper(CrateName)")
+            sql &= " Group by EntryDate,AccountID,CrateID Order by EntryDate,Upper(AccountName),upper(CrateName)"
+            sql = sql.Replace("Select *,qty as TotQty", "Select *,sum(qty) as TotQty")
         End If
+        dt = clsFun.ExecDataTable(sql)
         ' dt = clsFun.ExecDataTable("Select * from vouchers where entrydate='" & txtFromDate.Text & "' and txtToDate='" & txtFromDate.Text & "'and TransType='" & Me.Text & "'")
         Try
             If dt.Rows.Count > 0 Then

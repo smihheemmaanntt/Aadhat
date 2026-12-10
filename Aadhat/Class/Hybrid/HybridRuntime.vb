@@ -172,7 +172,7 @@ Public Class HybridApiClient
     End Function
 
     Private Function GetDeviceId() As String
-        Dim boardId As String = AccentStorageHelper.GetMotherboardID()
+        Dim boardId As String = AccentStorageHelper.GetLicenseBoardID()
         If boardId IsNot Nothing AndAlso boardId.Trim() <> "" Then Return boardId.Trim()
         Return Environment.MachineName.Trim().ToUpperInvariant()
     End Function

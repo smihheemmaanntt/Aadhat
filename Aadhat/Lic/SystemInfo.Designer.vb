@@ -31,12 +31,14 @@ Partial Class SystemInfo
         Me.Label2 = New System.Windows.Forms.Label()
         Me.Label3 = New System.Windows.Forms.Label()
         Me.txtMotherBoard = New System.Windows.Forms.TextBox()
+        Me.txtBiosSerial = New System.Windows.Forms.TextBox()
         Me.txtHardDiskSerial = New System.Windows.Forms.TextBox()
         Me.Label4 = New System.Windows.Forms.Label()
         Me.Label5 = New System.Windows.Forms.Label()
         Me.Label6 = New System.Windows.Forms.Label()
         Me.Label7 = New System.Windows.Forms.Label()
         Me.Label8 = New System.Windows.Forms.Label()
+        Me.Label9 = New System.Windows.Forms.Label()
         Me.SuspendLayout()
         '
         'txtMacAddress
@@ -141,16 +143,28 @@ Partial Class SystemInfo
         Me.txtMotherBoard.TabIndex = 8
         Me.txtMotherBoard.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
         '
+        'txtBiosSerial
+        '
+        Me.txtBiosSerial.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
+        Me.txtBiosSerial.Font = New System.Drawing.Font("Times New Roman", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.txtBiosSerial.ForeColor = System.Drawing.Color.Navy
+        Me.txtBiosSerial.Location = New System.Drawing.Point(233, 286)
+        Me.txtBiosSerial.Name = "txtBiosSerial"
+        Me.txtBiosSerial.ReadOnly = True
+        Me.txtBiosSerial.Size = New System.Drawing.Size(470, 22)
+        Me.txtBiosSerial.TabIndex = 9
+        Me.txtBiosSerial.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
+        '
         'txtHardDiskSerial
         '
         Me.txtHardDiskSerial.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
         Me.txtHardDiskSerial.Font = New System.Drawing.Font("Times New Roman", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
         Me.txtHardDiskSerial.ForeColor = System.Drawing.Color.Navy
-        Me.txtHardDiskSerial.Location = New System.Drawing.Point(233, 286)
+        Me.txtHardDiskSerial.Location = New System.Drawing.Point(233, 314)
         Me.txtHardDiskSerial.Name = "txtHardDiskSerial"
         Me.txtHardDiskSerial.ReadOnly = True
         Me.txtHardDiskSerial.Size = New System.Drawing.Size(470, 22)
-        Me.txtHardDiskSerial.TabIndex = 9
+        Me.txtHardDiskSerial.TabIndex = 10
         Me.txtHardDiskSerial.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
         '
         'Label4
@@ -187,11 +201,21 @@ Partial Class SystemInfo
         '
         Me.Label7.AutoSize = True
         Me.Label7.Font = New System.Drawing.Font("Times New Roman", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.Label7.Location = New System.Drawing.Point(127, 288)
+        Me.Label7.Location = New System.Drawing.Point(127, 316)
         Me.Label7.Name = "Label7"
         Me.Label7.Size = New System.Drawing.Size(84, 16)
         Me.Label7.TabIndex = 13
         Me.Label7.Text = "HardDisk ID:"
+        '
+        'Label9
+        '
+        Me.Label9.AutoSize = True
+        Me.Label9.Font = New System.Drawing.Font("Times New Roman", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+        Me.Label9.Location = New System.Drawing.Point(110, 288)
+        Me.Label9.Name = "Label9"
+        Me.Label9.Size = New System.Drawing.Size(101, 16)
+        Me.Label9.TabIndex = 15
+        Me.Label9.Text = "BIOS Serial ID:"
         '
         'Label8
         '
@@ -210,11 +234,13 @@ Partial Class SystemInfo
         Me.ClientSize = New System.Drawing.Size(864, 391)
         Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Sizable
         Me.Controls.Add(Me.Label8)
+        Me.Controls.Add(Me.Label9)
         Me.Controls.Add(Me.Label7)
         Me.Controls.Add(Me.Label6)
         Me.Controls.Add(Me.Label5)
         Me.Controls.Add(Me.Label4)
         Me.Controls.Add(Me.txtHardDiskSerial)
+        Me.Controls.Add(Me.txtBiosSerial)
         Me.Controls.Add(Me.txtMotherBoard)
         Me.Controls.Add(Me.Label3)
         Me.Controls.Add(Me.Label2)
@@ -240,10 +266,12 @@ Partial Class SystemInfo
     Friend WithEvents Label2 As System.Windows.Forms.Label
     Friend WithEvents Label3 As System.Windows.Forms.Label
     Friend WithEvents txtMotherBoard As System.Windows.Forms.TextBox
+    Friend WithEvents txtBiosSerial As System.Windows.Forms.TextBox
     Friend WithEvents txtHardDiskSerial As System.Windows.Forms.TextBox
     Friend WithEvents Label4 As System.Windows.Forms.Label
     Friend WithEvents Label5 As System.Windows.Forms.Label
     Friend WithEvents Label6 As System.Windows.Forms.Label
     Friend WithEvents Label7 As System.Windows.Forms.Label
     Friend WithEvents Label8 As System.Windows.Forms.Label
+    Friend WithEvents Label9 As System.Windows.Forms.Label
 End Class

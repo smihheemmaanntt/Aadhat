@@ -23,13 +23,13 @@ Partial Class Crate_Out_Register
     <System.Diagnostics.DebuggerStepThrough()> _
     Private Sub InitializeComponent()
         Dim resources As System.ComponentModel.ComponentResourceManager = New System.ComponentModel.ComponentResourceManager(GetType(Crate_Out_Register))
-        Dim DataGridViewCellStyle8 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle9 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle10 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle11 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle12 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle13 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
-        Dim DataGridViewCellStyle14 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle1 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle2 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle3 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle4 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle5 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle6 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
+        Dim DataGridViewCellStyle7 As System.Windows.Forms.DataGridViewCellStyle = New System.Windows.Forms.DataGridViewCellStyle()
         Me.btnClose = New System.Windows.Forms.Button()
         Me.tmpgrid = New System.Windows.Forms.DataGridView()
         Me.Label1 = New System.Windows.Forms.Label()
@@ -56,6 +56,7 @@ Partial Class Crate_Out_Register
         Me.Label6 = New System.Windows.Forms.Label()
         Me.txtArea = New System.Windows.Forms.TextBox()
         Me.CkHideOpBal = New System.Windows.Forms.CheckBox()
+        Me.CkSeparateEntries = New System.Windows.Forms.CheckBox()
         Me.btnSlips = New System.Windows.Forms.Button()
         Me.pnlWhatsapp = New System.Windows.Forms.Panel()
         Me.Button1 = New System.Windows.Forms.Button()
@@ -130,30 +131,30 @@ Partial Class Crate_Out_Register
         Me.dg1.AllowUserToResizeRows = False
         Me.dg1.BackgroundColor = System.Drawing.Color.GhostWhite
         Me.dg1.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.[Single]
-        DataGridViewCellStyle8.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle8.Font = New System.Drawing.Font("Times New Roman", 12.0!)
-        DataGridViewCellStyle8.ForeColor = System.Drawing.Color.Crimson
-        DataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.Crimson
-        DataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
-        Me.dg1.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle8
+        DataGridViewCellStyle1.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle1.Font = New System.Drawing.Font("Times New Roman", 12.0!)
+        DataGridViewCellStyle1.ForeColor = System.Drawing.Color.Crimson
+        DataGridViewCellStyle1.SelectionBackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle1.SelectionForeColor = System.Drawing.Color.Crimson
+        DataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
+        Me.dg1.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle1
         Me.dg1.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        DataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle9.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle9.Font = New System.Drawing.Font("Times New Roman", 12.0!)
-        DataGridViewCellStyle9.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle9.SelectionBackColor = System.Drawing.Color.DarkGray
-        DataGridViewCellStyle9.SelectionForeColor = System.Drawing.Color.Maroon
-        DataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
-        Me.dg1.DefaultCellStyle = DataGridViewCellStyle9
+        DataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
+        DataGridViewCellStyle2.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle2.Font = New System.Drawing.Font("Times New Roman", 12.0!)
+        DataGridViewCellStyle2.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.DarkGray
+        DataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.Maroon
+        DataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
+        Me.dg1.DefaultCellStyle = DataGridViewCellStyle2
         Me.dg1.EnableHeadersVisualStyles = False
         Me.dg1.GridColor = System.Drawing.Color.Gray
         Me.dg1.Location = New System.Drawing.Point(12, 158)
         Me.dg1.Name = "dg1"
         Me.dg1.ReadOnly = True
         Me.dg1.RowHeadersVisible = False
-        DataGridViewCellStyle10.ForeColor = System.Drawing.Color.Black
-        Me.dg1.RowsDefaultCellStyle = DataGridViewCellStyle10
+        DataGridViewCellStyle3.ForeColor = System.Drawing.Color.Black
+        Me.dg1.RowsDefaultCellStyle = DataGridViewCellStyle3
         Me.dg1.ScrollBars = System.Windows.Forms.ScrollBars.Vertical
         Me.dg1.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
         Me.dg1.Size = New System.Drawing.Size(1172, 448)
@@ -411,6 +412,16 @@ Partial Class Crate_Out_Register
         Me.CkHideOpBal.Text = "&Hide Opening Balance"
         Me.CkHideOpBal.UseVisualStyleBackColor = True
         '
+        'CkSeparateEntries
+        '
+        Me.CkSeparateEntries.AutoSize = True
+        Me.CkSeparateEntries.Location = New System.Drawing.Point(160, 113)
+        Me.CkSeparateEntries.Name = "CkSeparateEntries"
+        Me.CkSeparateEntries.Size = New System.Drawing.Size(134, 17)
+        Me.CkSeparateEntries.TabIndex = 91285
+        Me.CkSeparateEntries.Text = "Show Separate Entries"
+        Me.CkSeparateEntries.UseVisualStyleBackColor = True
+        '
         'btnSlips
         '
         Me.btnSlips.BackColor = System.Drawing.Color.SeaGreen
@@ -519,22 +530,22 @@ Partial Class Crate_Out_Register
         Me.DgWhatsapp.AllowUserToResizeRows = False
         Me.DgWhatsapp.BackgroundColor = System.Drawing.Color.GhostWhite
         Me.DgWhatsapp.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.[Single]
-        DataGridViewCellStyle11.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle11.Font = New System.Drawing.Font("Times New Roman", 12.0!)
-        DataGridViewCellStyle11.ForeColor = System.Drawing.Color.Crimson
-        DataGridViewCellStyle11.SelectionBackColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle11.SelectionForeColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle11.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
-        Me.DgWhatsapp.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle11
+        DataGridViewCellStyle4.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle4.Font = New System.Drawing.Font("Times New Roman", 12.0!)
+        DataGridViewCellStyle4.ForeColor = System.Drawing.Color.Crimson
+        DataGridViewCellStyle4.SelectionBackColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle4.SelectionForeColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.[True]
+        Me.DgWhatsapp.ColumnHeadersDefaultCellStyle = DataGridViewCellStyle4
         Me.DgWhatsapp.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        DataGridViewCellStyle12.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
-        DataGridViewCellStyle12.BackColor = System.Drawing.Color.Crimson
-        DataGridViewCellStyle12.Font = New System.Drawing.Font("Times New Roman", 10.0!)
-        DataGridViewCellStyle12.ForeColor = System.Drawing.Color.Teal
-        DataGridViewCellStyle12.SelectionBackColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle12.SelectionForeColor = System.Drawing.SystemColors.HighlightText
-        DataGridViewCellStyle12.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
-        Me.DgWhatsapp.DefaultCellStyle = DataGridViewCellStyle12
+        DataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft
+        DataGridViewCellStyle5.BackColor = System.Drawing.Color.Crimson
+        DataGridViewCellStyle5.Font = New System.Drawing.Font("Times New Roman", 10.0!)
+        DataGridViewCellStyle5.ForeColor = System.Drawing.Color.Teal
+        DataGridViewCellStyle5.SelectionBackColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle5.SelectionForeColor = System.Drawing.SystemColors.HighlightText
+        DataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.[False]
+        Me.DgWhatsapp.DefaultCellStyle = DataGridViewCellStyle5
         Me.DgWhatsapp.EditMode = System.Windows.Forms.DataGridViewEditMode.EditOnF2
         Me.DgWhatsapp.EnableHeadersVisualStyles = False
         Me.DgWhatsapp.GridColor = System.Drawing.Color.Crimson
@@ -542,19 +553,19 @@ Partial Class Crate_Out_Register
         Me.DgWhatsapp.MultiSelect = False
         Me.DgWhatsapp.Name = "DgWhatsapp"
         Me.DgWhatsapp.RowHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.[Single]
-        DataGridViewCellStyle13.BackColor = System.Drawing.Color.Crimson
-        DataGridViewCellStyle13.Font = New System.Drawing.Font("Times New Roman", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(204, Byte))
-        DataGridViewCellStyle13.ForeColor = System.Drawing.Color.GhostWhite
-        Me.DgWhatsapp.RowHeadersDefaultCellStyle = DataGridViewCellStyle13
+        DataGridViewCellStyle6.BackColor = System.Drawing.Color.Crimson
+        DataGridViewCellStyle6.Font = New System.Drawing.Font("Times New Roman", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(204, Byte))
+        DataGridViewCellStyle6.ForeColor = System.Drawing.Color.GhostWhite
+        Me.DgWhatsapp.RowHeadersDefaultCellStyle = DataGridViewCellStyle6
         Me.DgWhatsapp.RowHeadersVisible = False
         Me.DgWhatsapp.RowHeadersWidth = 45
         Me.DgWhatsapp.RowHeadersWidthSizeMode = System.Windows.Forms.DataGridViewRowHeadersWidthSizeMode.DisableResizing
-        DataGridViewCellStyle14.BackColor = System.Drawing.Color.GhostWhite
-        DataGridViewCellStyle14.Font = New System.Drawing.Font("Times New Roman", 12.0!)
-        DataGridViewCellStyle14.ForeColor = System.Drawing.Color.Black
-        DataGridViewCellStyle14.SelectionBackColor = System.Drawing.Color.DarkGray
-        DataGridViewCellStyle14.SelectionForeColor = System.Drawing.Color.Maroon
-        Me.DgWhatsapp.RowsDefaultCellStyle = DataGridViewCellStyle14
+        DataGridViewCellStyle7.BackColor = System.Drawing.Color.GhostWhite
+        DataGridViewCellStyle7.Font = New System.Drawing.Font("Times New Roman", 12.0!)
+        DataGridViewCellStyle7.ForeColor = System.Drawing.Color.Black
+        DataGridViewCellStyle7.SelectionBackColor = System.Drawing.Color.DarkGray
+        DataGridViewCellStyle7.SelectionForeColor = System.Drawing.Color.Maroon
+        Me.DgWhatsapp.RowsDefaultCellStyle = DataGridViewCellStyle7
         Me.DgWhatsapp.ScrollBars = System.Windows.Forms.ScrollBars.Vertical
         Me.DgWhatsapp.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect
         Me.DgWhatsapp.Size = New System.Drawing.Size(740, 232)
@@ -608,7 +619,6 @@ Partial Class Crate_Out_Register
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
         Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
         Me.ClientSize = New System.Drawing.Size(1196, 653)
-        Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Sizable
         Me.Controls.Add(Me.txttoDate)
         Me.Controls.Add(Me.pnlWhatsapp)
         Me.Controls.Add(Me.txtFromDate)
@@ -627,6 +637,7 @@ Partial Class Crate_Out_Register
         Me.Controls.Add(Me.lblRecordCount)
         Me.Controls.Add(Me.dg1)
         Me.Controls.Add(Me.CkHideOpBal)
+        Me.Controls.Add(Me.CkSeparateEntries)
         Me.Controls.Add(Me.Label2)
         Me.Controls.Add(Me.txtMarka)
         Me.Controls.Add(Me.Label8)
@@ -638,7 +649,7 @@ Partial Class Crate_Out_Register
         Me.Controls.Add(Me.dtp2)
         Me.Controls.Add(Me.dtp1)
         Me.Name = "Crate_Out_Register"
-        Me.Text = "Crate Out"
+        Me.Text = " mm,"
         CType(Me.tmpgrid, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.dg1, System.ComponentModel.ISupportInitialize).EndInit()
         CType(Me.PictureBox4, System.ComponentModel.ISupportInitialize).EndInit()
@@ -677,6 +688,7 @@ Partial Class Crate_Out_Register
     Friend WithEvents Label6 As System.Windows.Forms.Label
     Friend WithEvents txtArea As System.Windows.Forms.TextBox
     Friend WithEvents CkHideOpBal As System.Windows.Forms.CheckBox
+    Friend WithEvents CkSeparateEntries As System.Windows.Forms.CheckBox
     Friend WithEvents btnSlips As System.Windows.Forms.Button
     Friend WithEvents pnlWhatsapp As System.Windows.Forms.Panel
     Friend WithEvents Button1 As System.Windows.Forms.Button

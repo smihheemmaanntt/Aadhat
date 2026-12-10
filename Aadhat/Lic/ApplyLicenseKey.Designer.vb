@@ -190,6 +190,7 @@ Partial Class ApplyLicenseKey
         'txtEmail
         '
         Me.txtEmail.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
+        Me.txtEmail.CharacterCasing = System.Windows.Forms.CharacterCasing.Lower
         Me.txtEmail.Font = New System.Drawing.Font("Times New Roman", 11.25!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(204, Byte))
         Me.txtEmail.Location = New System.Drawing.Point(100, 248)
         Me.txtEmail.Name = "txtEmail"

@@ -204,6 +204,12 @@ Friend Class ShowCompanies
         frmUpdater.BringToFront()
     End Sub
 
+    Private Sub UpdateAadhatVersionToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles UpdateAadhatVersionToolStripMenuItem.Click
+        Backup_On_Server.CloseApplicationOnClose = False
+        Backup_On_Server.Show()
+        Backup_On_Server.BringToFront()
+    End Sub
+
     Private Sub GenericResponsiveFormScaler_Load(ByVal sender As Object, ByVal e As EventArgs) Handles MyBase.Load
         GenericResponsiveFormScaler.Bind(Me)
     End Sub

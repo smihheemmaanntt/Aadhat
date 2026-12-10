@@ -862,14 +862,14 @@ Public Class GenericResponsiveFormScaler
 
     Private Sub OnRuntimeGridColumnAdded(ByVal sender As Object, ByVal e As DataGridViewColumnEventArgs)
         Dim dgv As DataGridView = TryCast(sender, DataGridView)
-        If IsSearchOrChargeLookupGrid(dgv) OrElse IsStandardSaleRegisterGrid(dgv) OrElse IsWhatsappPanelGrid(dgv) Then
+        If IsSearchOrChargeLookupGrid(dgv) OrElse IsStandardSaleRegisterGrid(dgv) OrElse IsWhatsappPanelGrid(dgv) OrElse IsStockSaleLookupGrid(dgv) OrElse IsPurchaseSaleBillGrid(dgv) Then
             Dim snap As ControlSnapshot = Nothing
             If _controlMap.TryGetValue(dgv, snap) Then
                 ' Lookup grids are created after the form is shown. Their code
                 ' assigns explicit design widths after ColumnAdded, so retain
                 ' those widths as design metrics when the deferred batch runs.
                 snap.PreserveRuntimeGridWidths = True
-                snap.RuntimeGridWidthsAreDesignSpace = Not _hasBeenShown OrElse IsSearchOrChargeLookupGrid(dgv) OrElse IsWhatsappPanelGrid(dgv)
+                snap.RuntimeGridWidthsAreDesignSpace = Not _hasBeenShown OrElse IsSearchOrChargeLookupGrid(dgv) OrElse IsWhatsappPanelGrid(dgv) OrElse IsStockSaleLookupGrid(dgv) OrElse IsPurchaseSaleBillGrid(dgv)
                 snap.HasRuntimeGridWidthBaseline = False
             End If
         End If
@@ -902,7 +902,7 @@ Public Class GenericResponsiveFormScaler
                 ' design dimensions. Lookup grids create their columns on demand
                 ' after the form is shown, but their code-assigned widths are still
                 ' design dimensions and must scale with the form.
-                Dim hasDesignSpaceRuntimeWidths As Boolean = IsSearchOrChargeLookupGrid(dgv) OrElse IsWhatsappPanelGrid(dgv)
+                Dim hasDesignSpaceRuntimeWidths As Boolean = IsSearchOrChargeLookupGrid(dgv) OrElse IsWhatsappPanelGrid(dgv) OrElse IsStockSaleLookupGrid(dgv) OrElse IsPurchaseSaleBillGrid(dgv)
                 snap.RuntimeGridWidthsAreDesignSpace = Not _hasBeenShown OrElse hasDesignSpaceRuntimeWidths
                 snap.HasRuntimeGridWidthBaseline = False
             End If
@@ -960,7 +960,7 @@ Public Class GenericResponsiveFormScaler
             ' A lookup grid can first be created after the form is already at a
             ' scaled size. Capture its finished code-assigned width only after
             ' ColumnAdded has unwound (the queued batch), never at default 100px.
-            If (IsSearchOrChargeLookupGrid(dgv) OrElse IsWhatsappPanelGrid(dgv)) AndAlso
+            If (IsSearchOrChargeLookupGrid(dgv) OrElse IsWhatsappPanelGrid(dgv) OrElse IsStockSaleLookupGrid(dgv) OrElse IsPurchaseSaleBillGrid(dgv)) AndAlso
                snap.RuntimeGridWidthsAreDesignSpace AndAlso
                Not snap.HasRuntimeGridWidthBaseline Then
                 For columnIndex As Integer = 0 To dgv.Columns.Count - 1
@@ -1725,6 +1725,8 @@ Public Class GenericResponsiveFormScaler
                         Next
 
                         If IsWhatsappPanelGrid(dgv) Then ApplyWhatsappPanelGridRules(dgv)
+                        If IsStockSaleLookupGrid(dgv) Then ApplyStockSaleLookupGridRules(dgv, snap)
+                        If IsPurchaseSaleBillGrid(dgv) Then ApplyPurchaseSaleBillGridRules(dgv, snap, scaleX, isNeutral)
 
                         ' CompanyList's visible columns should stay inside this
                         ' grid's viewport at every scale. Other grids preserve their
@@ -2041,6 +2043,102 @@ Public Class GenericResponsiveFormScaler
         Return dgv.Name.IndexOf("Search", StringComparison.OrdinalIgnoreCase) >= 0 OrElse
                String.Equals(dgv.Name, "dgCharges", StringComparison.OrdinalIgnoreCase)
     End Function
+
+    ' These three grids are Stock Sale pop-up lookups created at runtime. Their
+    ' columns must follow the form's responsive scale and fit the popup viewport;
+    ' keep this rule limited to this form so other grids retain their layout.
+    Private Function IsStockSaleLookupGrid(ByVal dgv As DataGridView) As Boolean
+        If dgv Is Nothing OrElse Not String.Equals(_targetForm.Name, "Stock_Sale", StringComparison.OrdinalIgnoreCase) Then Return False
+        Return String.Equals(dgv.Name, "dgPurchaseType", StringComparison.OrdinalIgnoreCase) OrElse
+               String.Equals(dgv.Name, "dgStore", StringComparison.OrdinalIgnoreCase) OrElse
+               String.Equals(dgv.Name, "dgLot", StringComparison.OrdinalIgnoreCase)
+    End Function
+
+    Private Function IsPurchaseSaleBillGrid(ByVal dgv As DataGridView) As Boolean
+        Return dgv IsNot Nothing AndAlso
+               String.Equals(_targetForm.Name, "Purchase", StringComparison.OrdinalIgnoreCase) AndAlso
+               String.Equals(dgv.Name, "dg3", StringComparison.OrdinalIgnoreCase)
+    End Function
+
+    Private Sub ApplyStockSaleLookupGridRules(ByVal dgv As DataGridView, ByVal snap As ControlSnapshot)
+        If dgv Is Nothing OrElse dgv.IsDisposed OrElse snap Is Nothing OrElse dgv.Columns.Count = 0 Then Return
+
+        Dim visibleColumns As New List(Of DataGridViewColumn)()
+        Dim totalBaselineWidth As Double = 0
+        For columnIndex As Integer = 0 To dgv.Columns.Count - 1
+            Dim column As DataGridViewColumn = dgv.Columns(columnIndex)
+            If Not column.Visible Then Continue For
+            visibleColumns.Add(column)
+            Dim baselineWidth As Integer = If(columnIndex < snap.DgvColWidths.Count,
+                                              Math.Max(10, snap.DgvColWidths(columnIndex)),
+                                              Math.Max(10, column.Width))
+            totalBaselineWidth += baselineWidth
+        Next
+        If visibleColumns.Count = 0 OrElse totalBaselineWidth <= 0 Then Return
+
+        Dim availableWidth As Integer = dgv.ClientSize.Width - If(dgv.RowHeadersVisible, dgv.RowHeadersWidth, 0) - 2
+        If availableWidth <= 0 Then Return
+
+        Dim scaledColumnWidth As Integer = 0
+        For Each column As DataGridViewColumn In visibleColumns
+            scaledColumnWidth += Math.Max(1, column.Width)
+        Next
+        If scaledColumnWidth <= availableWidth Then Return
+
+        Dim assignedWidth As Integer = 0
+        For index As Integer = 0 To visibleColumns.Count - 1
+            Dim column As DataGridViewColumn = visibleColumns(index)
+            Dim baselineWidth As Integer = If(column.Index < snap.DgvColWidths.Count,
+                                              Math.Max(10, snap.DgvColWidths(column.Index)),
+                                              Math.Max(10, column.Width))
+            Dim targetWidth As Integer = If(index = visibleColumns.Count - 1,
+                Math.Max(1, availableWidth - assignedWidth),
+                Math.Max(1, CInt(Math.Round(availableWidth * CDbl(baselineWidth) / totalBaselineWidth))))
+            assignedWidth += targetWidth
+            If column.Width <> targetWidth Then column.Width = targetWidth
+        Next
+    End Sub
+
+    Private Sub ApplyPurchaseSaleBillGridRules(ByVal dgv As DataGridView, ByVal snap As ControlSnapshot,
+                                               ByVal scaleX As Double, ByVal isNeutral As Boolean)
+        If dgv Is Nothing OrElse dgv.IsDisposed OrElse dgv.Columns.Count = 0 Then Return
+
+        Dim visibleColumns As New List(Of DataGridViewColumn)()
+        Dim totalBaselineWidth As Double = 0
+        For columnIndex As Integer = 0 To dgv.Columns.Count - 1
+            Dim column As DataGridViewColumn = dgv.Columns(columnIndex)
+            If Not column.Visible Then Continue For
+            visibleColumns.Add(column)
+            Dim baselineWidth As Integer = If(snap IsNot Nothing AndAlso columnIndex < snap.DgvColWidths.Count,
+                                              Math.Max(column.MinimumWidth, snap.DgvColWidths(columnIndex)),
+                                              Math.Max(column.MinimumWidth, column.Width))
+            If Not isNeutral Then baselineWidth = Math.Max(column.MinimumWidth, CInt(Math.Round(baselineWidth * scaleX)))
+            totalBaselineWidth += baselineWidth
+        Next
+        If visibleColumns.Count = 0 OrElse totalBaselineWidth <= 0 Then Return
+
+        Dim availableWidth As Integer = dgv.ClientSize.Width - If(dgv.RowHeadersVisible, dgv.RowHeadersWidth, 0)
+        If dgv.ScrollBars = ScrollBars.Vertical OrElse dgv.ScrollBars = ScrollBars.Both Then
+            availableWidth -= SystemInformation.VerticalScrollBarWidth
+        End If
+        If availableWidth <= 0 Then Return
+
+        Dim assignedWidth As Integer = 0
+        For index As Integer = 0 To visibleColumns.Count - 1
+            Dim column As DataGridViewColumn = visibleColumns(index)
+            Dim baselineWidth As Integer = If(snap IsNot Nothing AndAlso column.Index < snap.DgvColWidths.Count,
+                                              Math.Max(column.MinimumWidth, snap.DgvColWidths(column.Index)),
+                                              Math.Max(column.MinimumWidth, column.Width))
+            If Not isNeutral Then baselineWidth = Math.Max(column.MinimumWidth, CInt(Math.Round(baselineWidth * scaleX)))
+
+            Dim targetWidth As Integer = If(index = visibleColumns.Count - 1,
+                Math.Max(column.MinimumWidth, availableWidth - assignedWidth),
+                Math.Max(column.MinimumWidth,
+                         CInt(Math.Round(availableWidth * CDbl(baselineWidth) / totalBaselineWidth))))
+            assignedWidth += targetWidth
+            If column.Width <> targetWidth Then column.Width = targetWidth
+        Next
+    End Sub
 
     Private Sub ApplyAdditionalFieldVisibility(ByVal ctl As Control)
         Dim popup As Control = ctl

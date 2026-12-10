@@ -1186,7 +1186,6 @@ Public Class Purchase
         Dim dvData As DataView = New DataView(dt)
         Try
             If dt.Rows.Count > 0 Then
-                If dt.Rows.Count > 12 Then dg3.Columns(9).Width = 98 Else dg3.Columns(9).Width = 120
                 lblNugs.Text = Format(Val(dt.Compute("Sum(Nug)", "")), "0.00")
                 lblWeight.Text = Format(Val(dt.Compute("Sum(Weight)", "")), "0.00")
                 lblAmount.Text = Format(Val(dt.Compute("Sum(Amount)", "")), "0.00")

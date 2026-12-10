@@ -2223,7 +2223,7 @@ StockCalculationRoundOff:
                   "FROM Purchase " & _
                   condtion & _
                   " GROUP BY StockHolderID " & _
-                  "HAVING RestNug >  " & _
+                   "HAVING RestNug > 0 " & _
                   "ORDER BY StockHolderName;"
         End If
 

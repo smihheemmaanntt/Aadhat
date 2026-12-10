@@ -251,32 +251,50 @@ Public Class CommonClass
 
 
     Public Function MotherboardSerialNumber() As String
-        Dim value As String = ""
-        Dim baseBoard As ManagementClass = New ManagementClass("Win32_BaseBoard")
-        Dim board As ManagementObjectCollection = baseBoard.GetInstances()
+        Try
+            Using baseBoard As New ManagementClass("Win32_BaseBoard")
+                Using boards As ManagementObjectCollection = baseBoard.GetInstances()
+                    If boards.Count > 0 AndAlso boards(0)("SerialNumber") IsNot Nothing Then
+                        Dim serialNumber As String = Convert.ToString(boards(0)("SerialNumber")).Trim()
+                        If serialNumber.Length >= 3 Then
+                            Return serialNumber.Substring(2)
+                        End If
+                    End If
+                End Using
+            End Using
+        Catch
+        End Try
 
-        If board.Count > 0 Then
-            '  MsgBox("a")
-            Dim serialNumber As String = board(0)("SerialNumber").ToString()
-            '    MsgBox(serialNumber)
-            If serialNumber.Length >= 3 Then
-                '    MsgBox("b")
-                value = serialNumber.Substring(2)
-            End If
-        End If
+        Return String.Empty
+    End Function
 
-        Return value
+    Public Function BiosSerialNumber() As String
+        Try
+            Using searcher As New ManagementObjectSearcher("SELECT SerialNumber FROM Win32_BIOS")
+                For Each bios As ManagementObject In searcher.Get()
+                    If bios("SerialNumber") IsNot Nothing Then
+                        Return bios("SerialNumber").ToString().Trim()
+                    End If
+                Next
+            End Using
+        Catch
+        End Try
+
+        Return String.Empty
     End Function
 
     Public Function HardDiskSerialNumber() As String
-        Dim HDD_Serial As String = String.Empty
-        'MsgBox("HDD Error")
-        Dim hdd As New ManagementObjectSearcher("SELECT * FROM Win32_DiskDrive")
-        'MsgBox("HDD Error 2")
-        For Each hd In hdd.Get
-            HDD_Serial = hd("SerialNumber")
-        Next
-        Return HDD_Serial
+        Try
+            Using searcher As New ManagementObjectSearcher("SELECT SerialNumber FROM Win32_DiskDrive")
+                For Each disk As ManagementObject In searcher.Get()
+                    If disk("SerialNumber") IsNot Nothing Then
+                        Return Convert.ToString(disk("SerialNumber")).Trim()
+                    End If
+                Next
+            End Using
+        Catch
+        End Try
+        Return String.Empty
     End Function
     Public Function GetServerIP() As String
         Dim Url As String = "https://softmanagementindia.in/api/ServerIP.txt"

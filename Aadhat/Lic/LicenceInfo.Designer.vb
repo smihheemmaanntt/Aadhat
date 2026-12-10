@@ -28,6 +28,7 @@ Partial Class LicenceInfo
         Me.txtEmail = New System.Windows.Forms.TextBox()
         Me.txtAddress = New System.Windows.Forms.TextBox()
         Me.txtBoardID = New System.Windows.Forms.TextBox()
+        Me.txtBiosID = New System.Windows.Forms.TextBox()
         Me.Label8 = New System.Windows.Forms.Label()
         Me.txtFirmName = New System.Windows.Forms.TextBox()
         Me.dgvKeys = New System.Windows.Forms.DataGridView()
@@ -48,6 +49,7 @@ Partial Class LicenceInfo
         Me.Label11 = New System.Windows.Forms.Label()
         Me.txtExpiryDate = New System.Windows.Forms.TextBox()
         Me.Label12 = New System.Windows.Forms.Label()
+        Me.Label13 = New System.Windows.Forms.Label()
         CType(Me.dgvKeys,System.ComponentModel.ISupportInitialize).BeginInit
         Me.SuspendLayout
         '
@@ -98,6 +100,18 @@ Partial Class LicenceInfo
         Me.txtBoardID.Size = New System.Drawing.Size(260, 22)
         Me.txtBoardID.TabIndex = 8
         Me.txtBoardID.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
+        '
+        'txtBiosID
+        '
+        Me.txtBiosID.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
+        Me.txtBiosID.Font = New System.Drawing.Font("Times New Roman", 9.75!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0,Byte))
+        Me.txtBiosID.ForeColor = System.Drawing.Color.Navy
+        Me.txtBiosID.Location = New System.Drawing.Point(117, 185)
+        Me.txtBiosID.Name = "txtBiosID"
+        Me.txtBiosID.ReadOnly = true
+        Me.txtBiosID.Size = New System.Drawing.Size(260, 22)
+        Me.txtBiosID.TabIndex = 40048
+        Me.txtBiosID.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
         '
         'Label8
         '
@@ -343,6 +357,16 @@ Partial Class LicenceInfo
         Me.Label12.TabIndex = 40047
         Me.Label12.Text = "Expiry Date :"
         '
+        'Label13
+        '
+        Me.Label13.AutoSize = true
+        Me.Label13.Font = New System.Drawing.Font("Times New Roman", 12!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0,Byte))
+        Me.Label13.Location = New System.Drawing.Point(3, 188)
+        Me.Label13.Name = "Label13"
+        Me.Label13.Size = New System.Drawing.Size(108, 19)
+        Me.Label13.TabIndex = 40049
+        Me.Label13.Text = "BIOS Serial ID :"
+        '
         'LicenceInfo
         '
         Me.AutoScaleDimensions = New System.Drawing.SizeF(6!, 13!)
@@ -350,6 +374,8 @@ Partial Class LicenceInfo
         Me.ClientSize = New System.Drawing.Size(818, 391)
         Me.Controls.Add(Me.Label12)
         Me.Controls.Add(Me.txtExpiryDate)
+        Me.Controls.Add(Me.Label13)
+        Me.Controls.Add(Me.txtBiosID)
         Me.Controls.Add(Me.Label11)
         Me.Controls.Add(Me.Label10)
         Me.Controls.Add(Me.Label9)
@@ -384,6 +410,7 @@ End Sub
     Friend WithEvents txtEmail As System.Windows.Forms.TextBox
     Friend WithEvents txtAddress As System.Windows.Forms.TextBox
     Friend WithEvents txtBoardID As System.Windows.Forms.TextBox
+    Friend WithEvents txtBiosID As System.Windows.Forms.TextBox
     Friend WithEvents Label8 As System.Windows.Forms.Label
     Friend WithEvents txtFirmName As System.Windows.Forms.TextBox
     Friend WithEvents dgvKeys As System.Windows.Forms.DataGridView
@@ -404,4 +431,5 @@ End Sub
     Friend WithEvents Label11 As System.Windows.Forms.Label
     Friend WithEvents txtExpiryDate As System.Windows.Forms.TextBox
     Friend WithEvents Label12 As System.Windows.Forms.Label
+    Friend WithEvents Label13 As System.Windows.Forms.Label
 End Class

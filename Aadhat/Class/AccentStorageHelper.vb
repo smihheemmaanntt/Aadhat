@@ -23,6 +23,7 @@ Public Class LicenseData
     Public Property pc_name As String
     Public Property board_id As String
     Public Property board_ids As String
+    Public Property bios_id As String
 End Class
 
 Public Class CustomerActivationResponse
@@ -51,6 +52,12 @@ Public Class CustomerActivationResponse
     Public Property lan_supported As String
     Public Property user_limit As Integer
     Public Property board_ids As String
+    Public Property board_bindings As List(Of LicenseBoardBinding)
+End Class
+
+Public Class LicenseBoardBinding
+    Public Property board_id As String
+    Public Property bios_id As String
 End Class
 
 
@@ -68,6 +75,15 @@ Public Class AmcData
     Public Property license_key As String
     Public Property product_id As Integer
     Public Property board_id As String
+    Public Property bios_id As String
+    Public Property email As String
+    Public Property firm_name As String
+    Public Property address As String
+    Public Property city As String
+    Public Property state As String
+    Public Property mobile1 As String
+    Public Property mobile2 As String
+    Public Property pc_name As String
     Public Property activation_date As String
     Public Property amc_start As String
     Public Property amc_end As String
@@ -89,6 +105,7 @@ Public Class ResponseData
     Public Property user_limit As Integer
     Public Property license_mode As String
     Public Property board_ids As String
+    Public Property board_bindings As List(Of LicenseBoardBinding)
 End Class
 
 Public Class FinalStore
@@ -103,6 +120,7 @@ Public Class LicenseReleaseResponse
     Public Property message As String
     Public Property affected_rows As Integer
     Public Property remaining_board_ids As List(Of String)
+    Public Property remaining_board_bindings As List(Of LicenseBoardBinding)
 End Class
 
 '=====================================================
@@ -174,18 +192,32 @@ Public Class AccentStorageHelper
     ' SERVER BLOCK STATUS
     '=====================================================
     Public Shared Function CheckOnlineBlock(customerCode As String) As Boolean?
+        Dim responseStatus As Integer = 0
         Try
             If String.IsNullOrEmpty(customerCode) OrElse customerCode.Trim() = "" Then Return Nothing
             ConfigureSecureConnection()
 
             Dim url As String = GetWindows7FallbackUrl(BlockStatusUrl) & _
                 "?customer_code=" & Uri.EscapeDataString(customerCode) & _
-                "&board_id=" & Uri.EscapeDataString(GetMotherboardID())
+                "&board_id=" & Uri.EscapeDataString(GetLicenseBoardID()) & _
+                "&bios_id=" & Uri.EscapeDataString(GetBiosID())
 
-            ' The local license is authoritative when the server is unreachable.
-            ' Use one short request only; no long internet probe or slow retry here.
-            Dim json As String = WinHttpHelper.GetData(url, True)
-            If String.IsNullOrEmpty(json) Then Return Nothing
+            ' A network failure uses the cached local flag; CRM replies are authoritative.
+            ' The bounded timeout lets the BIOS-aware endpoint finish before offline fallback.
+            Dim json As String = WinHttpHelper.GetData(url, responseStatus, True)
+            If String.IsNullOrEmpty(json) Then
+                Dim crmReachable As Boolean = responseStatus > 0 OrElse IsInternetAvailable()
+                WriteBlockCheckDiagnostic("No block API response; httpStatus=" & responseStatus.ToString() &
+                                           "; crmReachable=" & crmReachable.ToString() &
+                                           "; cachedBlocked=" & IsLocallyBlocked().ToString())
+                If crmReachable Then LastLicenseError = "verification_error"
+                Return Nothing
+            End If
+            If responseStatus < 200 OrElse responseStatus >= 300 Then
+                LastLicenseError = "verification_error"
+                WriteBlockCheckDiagnostic("Block API returned HTTP " & responseStatus.ToString() & "; login must not use offline fallback.")
+                Return Nothing
+            End If
 
             ' Parse the nested response as JSON tokens. The top-level is_blocked
             ' field is legacy-compatible and is true for released/inactive seats
@@ -194,6 +226,8 @@ Public Class AccentStorageHelper
 
             If obj Is Nothing OrElse obj("status") Is Nothing OrElse
                Convert.ToString(obj("status")).Trim().ToLowerInvariant() <> "success" Then
+                LastLicenseError = "verification_error"
+                WriteBlockCheckDiagnostic("CRM responded, but block API status was not success.")
                 Return Nothing
             End If
 
@@ -206,26 +240,30 @@ Public Class AccentStorageHelper
                     boardStatus = Convert.ToString(specificBoard("status")).Trim().ToLowerInvariant()
                 End If
                 If specificBoard("is_blocked") IsNot Nothing Then
-                    boardExplicitlyBlocked = Convert.ToBoolean(specificBoard("is_blocked"))
+                    boardExplicitlyBlocked = JsonTokenIsTrue(specificBoard("is_blocked"))
                 End If
             End If
 
+            ' The current CRM endpoint defines top-level is_blocked as an actual
+            ' customer/seat block. Keep nested fields for backward compatibility.
+            Dim responseExplicitlyBlocked As Boolean = JsonTokenIsTrue(obj("is_blocked"))
             Dim customerExplicitlyBlocked As Boolean = False
             Dim customerBlockedToken As JToken = obj.SelectToken("block_status.customer_blocked")
             If customerBlockedToken IsNot Nothing Then
-                customerExplicitlyBlocked = Convert.ToBoolean(customerBlockedToken)
+                customerExplicitlyBlocked = JsonTokenIsTrue(customerBlockedToken)
             End If
 
             Dim boardUnauthorized As Boolean = False
             If obj("board_authorized") IsNot Nothing Then
-                boardUnauthorized = Not Convert.ToBoolean(obj("board_authorized"))
+                boardUnauthorized = Not JsonTokenIsTrue(obj("board_authorized"))
             End If
             Dim licenseUnavailable As Boolean = False
             If obj("can_use_license") IsNot Nothing Then
-                licenseUnavailable = Not Convert.ToBoolean(obj("can_use_license"))
+                licenseUnavailable = Not JsonTokenIsTrue(obj("can_use_license"))
             End If
 
-            Dim explicitlyBlocked As Boolean = customerExplicitlyBlocked OrElse
+            Dim explicitlyBlocked As Boolean = responseExplicitlyBlocked OrElse
+                                               customerExplicitlyBlocked OrElse
                                                boardExplicitlyBlocked OrElse
                                                boardStatus = "blocked" OrElse
                                                blockReason = "customer is blocked" OrElse
@@ -252,35 +290,100 @@ Public Class AccentStorageHelper
 
             ' Persist only actual blocks. CRM is authoritative for release state:
             ' remove stale local binding whenever it reports this board released.
-            SetLocalBlock(explicitlyBlocked)
+            Dim cacheSaved As Boolean = SetLocalBlock(explicitlyBlocked)
+            WriteBlockCheckDiagnostic("CRM HTTP " & responseStatus.ToString() &
+                                       "; customerBlocked=" & customerExplicitlyBlocked.ToString() &
+                                       "; responseBlocked=" & responseExplicitlyBlocked.ToString() &
+                                       "; boardStatus=" & boardStatus &
+                                       "; decision=" & If(apiBlocked, "BLOCK", "ALLOW") &
+                                       "; cachedFlagSaved=" & cacheSaved.ToString())
             If releasedSeat AndAlso Not explicitlyBlocked Then
-                RemoveReleasedBoardFromLocalStore(GetMotherboardID())
+                RemoveReleasedBoardFromLocalStore(GetLicenseBoardID(), GetBiosID())
             End If
             Return apiBlocked
-
-            Return Nothing
-        Catch
+        Catch ex As Exception
+            If responseStatus > 0 Then LastLicenseError = "verification_error"
+            WriteBlockCheckDiagnostic("Block check exception; httpStatus=" & responseStatus.ToString() &
+                                       "; message=" & ex.Message)
             Return Nothing
         End Try
     End Function
 
+    Private Shared Function JsonTokenIsTrue(ByVal token As JToken) As Boolean
+        If token Is Nothing Then Return False
+        Select Case token.Type
+            Case JTokenType.Boolean
+                Return token.Value(Of Boolean)()
+            Case JTokenType.Integer, JTokenType.Float
+                Return Convert.ToDouble(token.ToString(), System.Globalization.CultureInfo.InvariantCulture) <> 0
+            Case JTokenType.String
+                Dim textValue As String = token.ToString().Trim()
+                Return String.Equals(textValue, "true", StringComparison.OrdinalIgnoreCase) OrElse
+                       textValue = "1" OrElse
+                       String.Equals(textValue, "yes", StringComparison.OrdinalIgnoreCase)
+            Case Else
+                Return False
+        End Select
+    End Function
     '=====================================================
     ' SET LOCAL BLOCK
     '=====================================================
-    Public Shared Sub SetLocalBlock(status As Boolean)
+    Public Shared Function SetLocalBlock(status As Boolean) As Boolean
         Try
             Dim store = LoadStore()
-            If store Is Nothing Then Return
+            If store Is Nothing OrElse store.license_data Is Nothing OrElse store.response_data Is Nothing Then Return False
             store.is_blocked = status
             SaveStore(store)
+            Dim verifiedStore As FinalStore = LoadStore()
+            Return verifiedStore IsNot Nothing AndAlso
+                   verifiedStore.license_data IsNot Nothing AndAlso
+                   verifiedStore.response_data IsNot Nothing AndAlso
+                   verifiedStore.is_blocked = status
+        Catch ex As Exception
+            WriteBlockCheckDiagnostic("Could not save cached block flag; message=" & ex.Message)
+            Return False
+        End Try
+    End Function
+
+    ' Login gate diagnostic. This records which executable directory and
+    ' coreaccess file the running copy is actually using, without logging IDs.
+    Public Shared Sub LogLoginLicenseGate(ByVal coreAccessPath As String,
+                                          ByVal licenseUsable As Boolean,
+                                          ByVal cachedBlocked As Boolean,
+                                          ByVal licenseError As String)
+        Try
+            Dim fileState As String = "missing"
+            If File.Exists(coreAccessPath) Then
+                Dim info As New FileInfo(coreAccessPath)
+                fileState = "present; bytes=" & info.Length.ToString() &
+                            "; modified=" & info.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss")
+            End If
+            WriteBlockCheckDiagnostic("Login gate; startupPath=" & Application.StartupPath &
+                                       "; coreaccess=" & fileState &
+                                       "; usable=" & licenseUsable.ToString() &
+                                       "; cachedBlocked=" & cachedBlocked.ToString() &
+                                       "; result=" & If(licenseError, ""))
         Catch
         End Try
     End Sub
 
-    Private Shared Sub RemoveReleasedBoardFromLocalStore(ByVal boardId As String)
+    Private Shared Sub WriteBlockCheckDiagnostic(ByVal message As String)
+        Try
+            Dim logDirectory As String = Path.Combine(Application.StartupPath, "Errors")
+            If Not Directory.Exists(logDirectory) Then Directory.CreateDirectory(logDirectory)
+            Dim logPath As String = Path.Combine(logDirectory, "license_block_check.log")
+            File.AppendAllText(logPath,
+                               DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") & " | " & message & Environment.NewLine,
+                               New UTF8Encoding(False))
+        Catch
+        End Try
+    End Sub
+
+    Private Shared Sub RemoveReleasedBoardFromLocalStore(ByVal boardId As String, ByVal biosId As String)
         Try
             Dim normalizedBoardId As String = NormalizeBoardId(boardId)
-            If normalizedBoardId = "" Then Return
+            Dim normalizedBiosId As String = NormalizeBoardId(biosId)
+            If normalizedBoardId = "" AndAlso normalizedBiosId = "" Then Return
 
             Dim store As FinalStore = LoadStore()
             If store Is Nothing Then Return
@@ -288,19 +391,26 @@ Public Class AccentStorageHelper
             store.is_blocked = False
             Dim remainingBoards As String = ""
             If store.response_data IsNot Nothing Then
-                remainingBoards = String.Join(",", SplitBoardIds(store.response_data.board_ids).
-                    Where(Function(id) id <> normalizedBoardId).ToArray())
+                remainingBoards = JoinBoardIdsExcluding(store.response_data.board_ids, normalizedBoardId)
                 store.response_data.board_ids = remainingBoards
+                If store.response_data.board_bindings IsNot Nothing Then
+                    Dim retainedBindings As New List(Of LicenseBoardBinding)
+                    For Each binding As LicenseBoardBinding In store.response_data.board_bindings
+                        If Not MatchesBinding(binding, normalizedBoardId, normalizedBiosId) Then retainedBindings.Add(binding)
+                    Next
+                    store.response_data.board_bindings = retainedBindings
+                End If
             End If
 
             If store.license_data IsNot Nothing Then
-                If NormalizeBoardId(store.license_data.board_id) = normalizedBoardId Then
+                If (normalizedBoardId <> "" AndAlso NormalizeBoardId(store.license_data.board_id) = normalizedBoardId) OrElse
+                   (normalizedBiosId <> "" AndAlso NormalizeBoardId(store.license_data.bios_id) = normalizedBiosId) Then
                     store.license_data.board_id = ""
+                    store.license_data.bios_id = ""
                     store.license_data.pc_name = ""
                 End If
                 If remainingBoards = "" Then
-                    remainingBoards = String.Join(",", SplitBoardIds(store.license_data.board_ids).
-                        Where(Function(id) id <> normalizedBoardId).ToArray())
+                    remainingBoards = JoinBoardIdsExcluding(store.license_data.board_ids, normalizedBoardId)
                 End If
                 store.license_data.board_ids = remainingBoards
             End If
@@ -432,6 +542,7 @@ Public Class AccentStorageHelper
                 .format = "AADHAT_OFFLINE_ACTIVATION_REQUEST",
                 .version = 2,
                 .board_id = data.board_id,
+                .bios_id = data.bios_id,
                 .pc_name = data.pc_name,
                 .firm_name = data.firm_name,
                 .address = data.address,
@@ -478,8 +589,12 @@ Public Class AccentStorageHelper
                 Return False
             End If
 
-            Dim currentBoard As String = GetMotherboardID().Trim()
-            If currentBoard = "" OrElse Not String.Equals(currentBoard, Convert.ToString(newStore.license_data.board_id).Trim(), StringComparison.OrdinalIgnoreCase) Then
+            Dim currentBoard As String = GetLicenseBoardID().Trim()
+            Dim currentBios As String = GetBiosID().Trim()
+            Dim storedBoard As String = Convert.ToString(newStore.license_data.board_id).Trim()
+            Dim storedBios As String = Convert.ToString(newStore.license_data.bios_id).Trim()
+            If Not ((currentBoard <> "" AndAlso String.Equals(currentBoard, storedBoard, StringComparison.OrdinalIgnoreCase)) OrElse
+                    (currentBios <> "" AndAlso storedBios <> "" AndAlso String.Equals(currentBios, storedBios, StringComparison.OrdinalIgnoreCase))) Then
                 LastLicenseError = "This license file was generated for a different PC."
                 Return False
             End If
@@ -517,8 +632,6 @@ Public Class AccentStorageHelper
             If String.IsNullOrEmpty(responseText) OrElse responseText.Trim() = "" Then Return ""
             Dim response As JObject = JObject.Parse(responseText)
             Dim responseCode As String = Convert.ToString(response("code")).Trim().ToUpperInvariant()
-            If responseCode = "RELEASED_SEAT_AVAILABLE" Then Return "transfer_confirmation_required"
-
             Dim message As String = Convert.ToString(response("message")).Trim()
             If message <> "" Then Return message
             Return responseText
@@ -625,10 +738,9 @@ Public Class AccentStorageHelper
     '=====================================================
     ' SAVE LICENSE (FRESH + RESPONSE DRIVEN STORE)
     '=====================================================
-    Public Shared Function SaveLicense(data As LicenseData, Optional confirmTransfer As Boolean = False) As String
+    Public Shared Function SaveLicense(data As LicenseData) As String
 
-        ' Keep the legacy LicenseData/.smx schema unchanged. The transfer
-        ' confirmation flag belongs only to this validation API request.
+        ' BIOS is optional so older clients can keep sending board_id only.
         Dim requestPayload = New With {
             .firm_name = data.firm_name,
             .address = data.address,
@@ -641,8 +753,8 @@ Public Class AccentStorageHelper
             .product_id = data.product_id,
             .pc_name = data.pc_name,
             .board_id = data.board_id,
-            .board_ids = data.board_ids,
-            .confirm_transfer = confirmTransfer
+            .bios_id = data.bios_id,
+            .board_ids = data.board_ids
         }
         Dim res = PostJson(ValidateLicenseUrl, requestPayload)
         Dim resp As CustomerActivationResponse = Nothing
@@ -663,11 +775,14 @@ Public Class AccentStorageHelper
         Dim store = LoadStore()
 
         ' 🔒 MINIMUM MACHINE BINDING (NO BOARDS HERE)
+        Dim storedBoardId As String = If(String.IsNullOrEmpty(If(data.board_id, "").Trim()), GetLicenseBoardID(), data.board_id)
+        Dim storedBiosId As String = If(String.IsNullOrEmpty(If(data.bios_id, "").Trim()), GetBiosID(), data.bios_id)
         store.license_data = New LicenseData With {
             .license_key = data.license_key,
             .product_id = data.product_id,
             .pc_name = data.pc_name,
-            .board_id = data.board_id
+            .board_id = storedBoardId,
+            .bios_id = storedBiosId
         }
 
         ' 🔥 CUSTOMER PROFILE – SERVER AUTHORITY
@@ -696,8 +811,17 @@ Public Class AccentStorageHelper
             .lan_supported = resp.lan_supported,
             .user_limit = resp.user_limit,
             .license_mode = If(resp.user_limit > 1, "Multi User", "Single User"),
-            .board_ids = resp.board_ids
+            .board_ids = resp.board_ids,
+            .board_bindings = resp.board_bindings
         }
+
+        ' Older API deployments may not return the pair array yet. Preserve
+        ' this machine's binding while keeping the server seat list authoritative.
+        If store.response_data.board_bindings Is Nothing OrElse store.response_data.board_bindings.Count = 0 Then
+            store.response_data.board_bindings = New List(Of LicenseBoardBinding) From {
+                New LicenseBoardBinding With {.board_id = storedBoardId, .bios_id = storedBiosId}
+            }
+        End If
 
         SaveStore(store)
         Return res
@@ -724,9 +848,41 @@ Public Class AccentStorageHelper
         If resp.status <> "success" Then Return res
 
         Dim store = LoadStore()
+        If store Is Nothing OrElse store.license_data Is Nothing OrElse store.response_data Is Nothing Then
+            LastLicenseError = "Local license data is missing after AMC activation."
+            Return JsonConvert.SerializeObject(New With {.status = "error", .message = LastLicenseError})
+        End If
         store.response_data.expires_on = resp.amc_end_date
+        store.license_data.email = If(data.email, "").Trim()
+        If Not String.IsNullOrEmpty(If(data.firm_name, "").Trim()) Then store.license_data.firm_name = data.firm_name.Trim()
+        If Not String.IsNullOrEmpty(If(data.address, "").Trim()) Then store.license_data.address = data.address.Trim()
+        If Not String.IsNullOrEmpty(If(data.city, "").Trim()) Then store.license_data.city = data.city.Trim()
+        If Not String.IsNullOrEmpty(If(data.state, "").Trim()) Then store.license_data.state = data.state.Trim()
+        If Not String.IsNullOrEmpty(If(data.mobile1, "").Trim()) Then store.license_data.mobile1 = data.mobile1.Trim()
+        If Not String.IsNullOrEmpty(If(data.mobile2, "").Trim()) Then store.license_data.mobile2 = data.mobile2.Trim()
+        If Not String.IsNullOrEmpty(If(data.board_id, "").Trim()) Then store.license_data.board_id = data.board_id.Trim()
+        If Not String.IsNullOrEmpty(If(data.bios_id, "").Trim()) Then store.license_data.bios_id = data.bios_id.Trim()
+        If Not String.IsNullOrEmpty(If(data.pc_name, "").Trim()) Then store.license_data.pc_name = data.pc_name.Trim()
         If store.amc Is Nothing Then store.amc = New List(Of AmcData)
-        store.amc.Add(New AmcData With {
+        If store.response_data.board_bindings Is Nothing Then store.response_data.board_bindings = New List(Of LicenseBoardBinding)
+        Dim requestedBoardId As String = NormalizeBoardId(data.board_id)
+        Dim requestedBiosId As String = NormalizeBoardId(data.bios_id)
+        Dim localBinding As LicenseBoardBinding = Nothing
+        For Each binding As LicenseBoardBinding In store.response_data.board_bindings
+            If binding Is Nothing Then Continue For
+            If (requestedBoardId <> "" AndAlso NormalizeBoardId(binding.board_id) = requestedBoardId) OrElse
+               (requestedBiosId <> "" AndAlso NormalizeBoardId(binding.bios_id) = requestedBiosId) Then
+                localBinding = binding
+                Exit For
+            End If
+        Next
+        If localBinding Is Nothing Then
+            localBinding = New LicenseBoardBinding With {.board_id = data.board_id, .bios_id = data.bios_id}
+            store.response_data.board_bindings.Add(localBinding)
+        ElseIf Not String.IsNullOrEmpty(If(data.bios_id, "").Trim()) Then
+            localBinding.bios_id = data.bios_id.Trim()
+        End If
+        Dim refreshedAmc As New AmcData With {
             .customer_code = store.response_data.customer_code,
             .product_id = data.product_id,
             .license_key = data.license_key,
@@ -735,8 +891,21 @@ Public Class AccentStorageHelper
             .amc_end = resp.amc_end_date,
             .amc_days = resp.amc_days,
             .board_id = data.board_id,
+            .bios_id = data.bios_id,
             .status = "AMC Activated"
-        })
+        }
+        Dim existingAmcIndex As Integer = -1
+        For i As Integer = 0 To store.amc.Count - 1
+            If store.amc(i) IsNot Nothing AndAlso String.Equals(If(store.amc(i).license_key, "").Trim(), If(data.license_key, "").Trim(), StringComparison.OrdinalIgnoreCase) Then
+                existingAmcIndex = i
+                Exit For
+            End If
+        Next
+        If existingAmcIndex >= 0 Then
+            store.amc(existingAmcIndex) = refreshedAmc
+        Else
+            store.amc.Add(refreshedAmc)
+        End If
         SaveStore(store)
         Return res
     End Function
@@ -752,7 +921,7 @@ Public Class AccentStorageHelper
                 Return False
             End If
 
-            Dim boardId As String = GetMotherboardID()
+            Dim boardId As String = GetLicenseBoardID()
             If String.IsNullOrEmpty(boardId) Then
                 LastLicenseError = "Unable to read this PC's motherboard ID."
                 Return False
@@ -762,6 +931,7 @@ Public Class AccentStorageHelper
                 .customer_code = store.response_data.customer_code,
                 .license_key = store.license_data.license_key,
                 .board_id = boardId,
+                .bios_id = GetBiosID(),
                 .action = "revoke_board",
                 .reason = "Released from VB app"
             }
@@ -787,6 +957,7 @@ Public Class AccentStorageHelper
             ' release. Other LAN seats remain listed and usable.
             If store.license_data IsNot Nothing Then
                 store.license_data.board_id = ""
+                store.license_data.bios_id = ""
                 store.license_data.pc_name = ""
             End If
             Dim activeBoards As String = ""
@@ -797,6 +968,9 @@ Public Class AccentStorageHelper
                     Where(Function(id) id <> NormalizeBoardId(boardId)).ToArray())
             End If
             If store.response_data IsNot Nothing Then store.response_data.board_ids = activeBoards
+            If store.response_data IsNot Nothing AndAlso response.remaining_board_bindings IsNot Nothing Then
+                store.response_data.board_bindings = response.remaining_board_bindings
+            End If
             If store.license_data IsNot Nothing Then store.license_data.board_ids = activeBoards
             SaveStore(store)
             LastLicenseError = ""
@@ -810,9 +984,31 @@ Public Class AccentStorageHelper
     '=====================================================
     ' RETRIEVE LICENSE
     '=====================================================
+    ' Backward-compatible overloads for existing callers. Calls that do not
+    ' provide an email are stopped by RetrieveLicenseWithEmail's guard.
     Public Shared Function RetrieveLicense(customerCode As String, Optional confirmTransfer As Boolean = False) As Boolean
+        Return RetrieveLicenseWithEmail(customerCode, "", confirmTransfer)
+    End Function
+
+    Public Shared Function RetrieveLicense(customerCode As String, confirmTransfer As Boolean, email As String) As Boolean
+        Return RetrieveLicenseWithEmail(customerCode, email, confirmTransfer)
+    End Function
+
+    Public Shared Function RetrieveLicense(customerCode As String, email As String, confirmTransfer As Boolean) As Boolean
+        Return RetrieveLicenseWithEmail(customerCode, email, confirmTransfer)
+    End Function
+
+    Public Shared Function RetrieveLicenseWithEmail(customerCode As String, email As String, confirmTransfer As Boolean,
+                                                    Optional firmName As String = "", Optional address As String = "",
+                                                    Optional city As String = "", Optional state As String = "",
+                                                    Optional mobile1 As String = "", Optional mobile2 As String = "") As Boolean
         LastLicenseError = ""
         Try
+            If String.IsNullOrEmpty(If(email, "").Trim()) Then
+                LastLicenseError = "A valid email address is required to retrieve the license."
+                Return False
+            End If
+
             If Not IsInternetAvailable() AndAlso Not UseLegacyHttpMode() Then
                 LastLicenseError = "Internet connection is unavailable."
                 Return False
@@ -828,7 +1024,15 @@ Public Class AccentStorageHelper
             Dim url As String = GetWindows7FallbackUrl(RetrieveLicenseUrl) & _
                 "?customer_code=" & Uri.EscapeDataString(customerCode) & _
                 "&license_key=" & Uri.EscapeDataString(If(currentLicenseKey, "")) & _
-                "&board_id=" & Uri.EscapeDataString(AccentStorageHelper.GetMotherboardID()) & _
+                "&email=" & Uri.EscapeDataString(If(email, "").Trim()) & _
+                "&firm_name=" & Uri.EscapeDataString(If(firmName, "").Trim()) & _
+                "&address=" & Uri.EscapeDataString(If(address, "").Trim()) & _
+                "&city=" & Uri.EscapeDataString(If(city, "").Trim()) & _
+                "&state=" & Uri.EscapeDataString(If(state, "").Trim()) & _
+                "&mobile1=" & Uri.EscapeDataString(If(mobile1, "").Trim()) & _
+                "&mobile2=" & Uri.EscapeDataString(If(mobile2, "").Trim()) & _
+                "&board_id=" & Uri.EscapeDataString(AccentStorageHelper.GetLicenseBoardID()) & _
+                "&bios_id=" & Uri.EscapeDataString(AccentStorageHelper.GetBiosID()) & _
                 "&pc_name=" & Uri.EscapeDataString(Environment.MachineName) & _
                 If(confirmTransfer, "&confirm_transfer=1", "")
 
@@ -894,7 +1098,15 @@ Public Class AccentStorageHelper
                     Dim url As String = GetWindows7FallbackUrl(RetrieveLicenseUrl) & _
                         "?customer_code=" & Uri.EscapeDataString(customerCode) & _
                         "&license_key=" & Uri.EscapeDataString(If(currentLicenseKey, "")) & _
-                        "&board_id=" & Uri.EscapeDataString(AccentStorageHelper.GetMotherboardID()) & _
+                        "&email=" & Uri.EscapeDataString(If(email, "").Trim()) & _
+                        "&firm_name=" & Uri.EscapeDataString(If(firmName, "").Trim()) & _
+                        "&address=" & Uri.EscapeDataString(If(address, "").Trim()) & _
+                        "&city=" & Uri.EscapeDataString(If(city, "").Trim()) & _
+                        "&state=" & Uri.EscapeDataString(If(state, "").Trim()) & _
+                        "&mobile1=" & Uri.EscapeDataString(If(mobile1, "").Trim()) & _
+                        "&mobile2=" & Uri.EscapeDataString(If(mobile2, "").Trim()) & _
+                        "&board_id=" & Uri.EscapeDataString(AccentStorageHelper.GetLicenseBoardID()) & _
+                        "&bios_id=" & Uri.EscapeDataString(AccentStorageHelper.GetBiosID()) & _
                         "&pc_name=" & Uri.EscapeDataString(Environment.MachineName) & _
                         If(confirmTransfer, "&confirm_transfer=1", "")
 
@@ -983,11 +1195,74 @@ Public Class AccentStorageHelper
         Try
             For Each mo As ManagementObject In
                 New ManagementObjectSearcher("SELECT SerialNumber FROM Win32_BaseBoard").Get()
-                Return NormalizeBoardId(mo("SerialNumber").ToString())
+                Return ValidHardwareId(If(mo("SerialNumber"), ""))
             Next
         Catch
         End Try
         Return ""
+    End Function
+
+    Public Shared Function GetBiosID() As String
+        Try
+            Using searcher As New ManagementObjectSearcher("SELECT SerialNumber FROM Win32_BIOS")
+                For Each bios As ManagementObject In searcher.Get()
+                    If bios("SerialNumber") IsNot Nothing Then Return ValidHardwareId(bios("SerialNumber"))
+                Next
+            End Using
+        Catch
+        End Try
+        Return ""
+    End Function
+
+    ' board_id remains the seat's legacy primary key. BIOS is sent separately;
+    ' if the board serial is unavailable, use a namespaced BIOS value as board_id
+    ' so older clients/CRM versions can still treat it as one seat.
+    Public Shared Function GetLicenseBoardID() As String
+        Dim boardId As String = GetMotherboardID()
+        If boardId <> "" Then Return boardId
+        Dim biosId As String = GetBiosID()
+        If biosId <> "" Then Return "BIOS:" & biosId
+
+        ' Some PCs report only generic OEM values (NA / To Be Filled by OEM).
+        ' Use Windows' stable per-installation identifier as a last-resort seat
+        ' ID so those machines can register without treating the placeholder as
+        ' a real, shared motherboard or BIOS serial.
+        Dim machineGuid As String = GetWindowsMachineGuid()
+        If machineGuid <> "" Then Return "MACHINEGUID:" & machineGuid
+
+        ' Last-resort fallback for locked-down Windows installs where MachineGuid
+        ' cannot be read. This is only reached when both hardware serials are absent.
+        Dim machineName As String = If(Environment.MachineName, "").Trim().ToUpperInvariant()
+        If machineName <> "" Then Return "PCNAME:" & machineName
+        Return ""
+    End Function
+
+    Private Shared Function GetWindowsMachineGuid() As String
+        Try
+            Using machineKey As Microsoft.Win32.RegistryKey =
+                Microsoft.Win32.Registry.LocalMachine.OpenSubKey("SOFTWARE\Microsoft\Cryptography", False)
+                If machineKey IsNot Nothing Then
+                    Dim value As String = Convert.ToString(machineKey.GetValue("MachineGuid", "")).Trim()
+                    If value <> "" AndAlso Not String.Equals(value, "00000000-0000-0000-0000-000000000000", StringComparison.OrdinalIgnoreCase) Then
+                        Return value.ToUpperInvariant()
+                    End If
+                End If
+            End Using
+        Catch
+        End Try
+        Return ""
+    End Function
+
+    Private Shared Function ValidHardwareId(value As Object) As String
+        If value Is Nothing Then Return ""
+        Dim id As String = Convert.ToString(value).Trim().ToUpperInvariant()
+        If id = "" Then Return ""
+        Dim invalidValues As String() = {"NONE", "UNKNOWN", "DEFAULT STRING", "TO BE FILLED BY O.E.M.",
+                                         "TO BE FILLED BY OEM", "SYSTEM SERIAL NUMBER", "N/A", "NA",
+                                         "NOT APPLICABLE", "NOT SPECIFIED", "NOT SET", "0", "00000000",
+                                         "0000000000000000", "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF"}
+        If invalidValues.Contains(id) Then Return ""
+        Return id
     End Function
 
     Private Shared Function NormalizeBoardId(value As String) As String
@@ -995,14 +1270,31 @@ Public Class AccentStorageHelper
         Return value.Trim().ToUpperInvariant()
     End Function
 
+    Private Shared Function MatchesBinding(binding As LicenseBoardBinding, boardId As String, biosId As String) As Boolean
+        If binding Is Nothing Then Return False
+        Dim storedBoardId As String = NormalizeBoardId(binding.board_id)
+        Dim storedBiosId As String = NormalizeBoardId(binding.bios_id)
+        Return (boardId <> "" AndAlso storedBoardId = boardId) OrElse
+               (biosId <> "" AndAlso (storedBiosId = biosId OrElse storedBoardId = "BIOS:" & biosId))
+    End Function
+
     Private Shared Function SplitBoardIds(boardIds As String) As List(Of String)
         If String.IsNullOrEmpty(boardIds) Then Return New List(Of String)
 
-        Return boardIds.Split(","c).
-            Select(Function(x) NormalizeBoardId(x)).
-            Where(Function(x) x <> "").
-            Distinct().
-            ToList()
+        Dim normalizedIds As New List(Of String)
+        For Each rawId As String In boardIds.Split(","c)
+            Dim normalizedId As String = NormalizeBoardId(rawId)
+            If normalizedId <> "" AndAlso Not normalizedIds.Contains(normalizedId) Then normalizedIds.Add(normalizedId)
+        Next
+        Return normalizedIds
+    End Function
+
+    Private Shared Function JoinBoardIdsExcluding(boardIds As String, excludedBoardId As String) As String
+        Dim retainedIds As New List(Of String)
+        For Each boardId As String In SplitBoardIds(boardIds)
+            If boardId <> excludedBoardId Then retainedIds.Add(boardId)
+        Next
+        Return String.Join(",", retainedIds.ToArray())
     End Function
 
     '=====================================================
@@ -1012,8 +1304,17 @@ Public Class AccentStorageHelper
         Dim store = LoadStore()
         If store Is Nothing OrElse store.response_data Is Nothing Then Return False
 
-        Dim currentBoard As String = NormalizeBoardId(GetMotherboardID())
-        If String.IsNullOrEmpty(currentBoard) Then Return False
+        Dim currentBoard As String = NormalizeBoardId(GetLicenseBoardID())
+        Dim currentBios As String = NormalizeBoardId(GetBiosID())
+        If currentBoard = "" AndAlso currentBios = "" Then Return False
+
+        Dim bindings As List(Of LicenseBoardBinding) = store.response_data.board_bindings
+        If bindings IsNot Nothing AndAlso bindings.Count > 0 Then
+            For Each binding As LicenseBoardBinding In bindings
+                If MatchesBinding(binding, currentBoard, currentBios) Then Return True
+            Next
+            Return False
+        End If
 
         Dim boardIds As String = store.response_data.board_ids
         If String.IsNullOrEmpty(boardIds) AndAlso store.license_data IsNot Nothing Then
@@ -1027,8 +1328,17 @@ Public Class AccentStorageHelper
         If String.IsNullOrEmpty(boardIds) Then Return False
 
         Dim boards = SplitBoardIds(boardIds)
-        Return boards.Contains(currentBoard)
+        Return (currentBoard <> "" AndAlso ContainsBoardId(boards, currentBoard)) OrElse
+               (currentBios <> "" AndAlso ContainsBoardId(boards, currentBios))
         'Return boards.Contains("123")
+    End Function
+
+    Private Shared Function ContainsBoardId(boardIds As List(Of String), value As String) As Boolean
+        If boardIds Is Nothing OrElse value = "" Then Return False
+        For Each boardId As String In boardIds
+            If String.Equals(boardId, value, StringComparison.OrdinalIgnoreCase) Then Return True
+        Next
+        Return False
     End Function
     '=====================================================
     ' COMPLETE LICENSE GATE CHECK (LOGIN SAFE)
@@ -1040,16 +1350,24 @@ Public Class AccentStorageHelper
         ' License file + structure
         Dim store = LoadStore()
         If store Is Nothing OrElse store.license_data Is Nothing OrElse store.response_data Is Nothing Then
+            ' A genuinely absent license file is the legacy trial path. A file
+            ' that exists but cannot be read must fail closed; otherwise a
+            ' corrupt/foreign coreaccess.smx can bypass the server block check.
+            If File.Exists(storePath) Then
+                LastLicenseError = "invalid_license"
+                WriteBlockCheckDiagnostic("License gate denied: coreaccess.smx exists but has no readable license/response data.")
+                Return False
+            End If
             LastLicenseError = "trial"
             Return True
         End If
 
-        ' Check the CRM whenever it is reachable. When it cannot be reached,
-        ' use the locally stored license and its cached block/seat state.
+        ' Check the CRM whenever it is reachable. If the server is unavailable,
+        ' retain the existing local-license/offline behavior.
         Dim onlineBlock As Boolean? = CheckOnlineBlock(store.response_data.customer_code)
-        ' Match the legacy helper: when CRM cannot be reached, continue using
-        ' the locally validated seat. Successful CRM checks still enforce
-        ' current block/release status and the local board binding below.
+        If Not onlineBlock.HasValue AndAlso LastLicenseError = "verification_error" Then
+            Return False
+        End If
         If Not onlineBlock.HasValue AndAlso IsLocallyBlocked() Then
             LastLicenseError = "blocked"
             Return False

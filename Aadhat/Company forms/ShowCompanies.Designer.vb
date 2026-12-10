@@ -38,6 +38,7 @@ Partial Class ShowCompanies
         Me.RunSqliteQueryToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
         Me.RemoteSupportToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
         Me.UpdaToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
+        Me.UpdateAadhatVersionToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
         Me.ExitToolStripMenuItem = New System.Windows.Forms.ToolStripMenuItem()
         Me.MenuStrip1.SuspendLayout()
         Me.SuspendLayout()
@@ -69,7 +70,7 @@ Partial Class ShowCompanies
         '
         'FinacleToolStripMenuItem
         '
-        Me.FinacleToolStripMenuItem.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.CreateCompanyToolStripMenuItem, Me.ModifyCompanyToolStripMenuItem, Me.ChangeFinacialYearToolStripMenuItem, Me.DeleteCompanyToolStripMenuItem, Me.BackupToolStripMenuItem, Me.RestoreToolStripMenuItem, Me.SystemInfoToolStripMenuItem, Me.SystemInfoToolStripMenuItem1, Me.RunSqliteQueryToolStripMenuItem, Me.RemoteSupportToolStripMenuItem, Me.UpdaToolStripMenuItem, Me.ExitToolStripMenuItem})
+        Me.FinacleToolStripMenuItem.DropDownItems.AddRange(New System.Windows.Forms.ToolStripItem() {Me.CreateCompanyToolStripMenuItem, Me.ModifyCompanyToolStripMenuItem, Me.ChangeFinacialYearToolStripMenuItem, Me.DeleteCompanyToolStripMenuItem, Me.BackupToolStripMenuItem, Me.RestoreToolStripMenuItem, Me.SystemInfoToolStripMenuItem, Me.SystemInfoToolStripMenuItem1, Me.RunSqliteQueryToolStripMenuItem, Me.RemoteSupportToolStripMenuItem, Me.UpdaToolStripMenuItem, Me.UpdateAadhatVersionToolStripMenuItem, Me.ExitToolStripMenuItem})
         Me.FinacleToolStripMenuItem.Name = "FinacleToolStripMenuItem"
         Me.FinacleToolStripMenuItem.Size = New System.Drawing.Size(71, 20)
         Me.FinacleToolStripMenuItem.Text = "&Company"
@@ -144,6 +145,12 @@ Partial Class ShowCompanies
         Me.UpdaToolStripMenuItem.Size = New System.Drawing.Size(208, 22)
         Me.UpdaToolStripMenuItem.Text = "Update Easy Whatsapp"
         '
+        'UpdateAadhatVersionToolStripMenuItem
+        '
+        Me.UpdateAadhatVersionToolStripMenuItem.Name = "UpdateAadhatVersionToolStripMenuItem"
+        Me.UpdateAadhatVersionToolStripMenuItem.Size = New System.Drawing.Size(208, 22)
+        Me.UpdateAadhatVersionToolStripMenuItem.Text = "Update Aadhat Version"
+        '
         'ExitToolStripMenuItem
         '
         Me.ExitToolStripMenuItem.Name = "ExitToolStripMenuItem"
@@ -189,5 +196,6 @@ Partial Class ShowCompanies
     Friend WithEvents SystemInfoToolStripMenuItem1 As System.Windows.Forms.ToolStripMenuItem
     Friend WithEvents RunSqliteQueryToolStripMenuItem As System.Windows.Forms.ToolStripMenuItem
     Friend WithEvents UpdaToolStripMenuItem As System.Windows.Forms.ToolStripMenuItem
+    Friend WithEvents UpdateAadhatVersionToolStripMenuItem As System.Windows.Forms.ToolStripMenuItem
 
 End Class

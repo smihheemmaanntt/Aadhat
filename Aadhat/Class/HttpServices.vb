@@ -106,8 +106,9 @@ Public Class HttpService
     End Function
 
     Dim ClsCommon As CommonClass = New CommonClass()
-    Const baseAddress As String = "http://147.93.107.113/api/"
-    'Const baseAddress As String = "http://103.199.214.72:8080/api/"
+    'Const baseAddress As String = "http://147.93.107.113/api/"
+    'Const baseAddress As String = "http://187.127.187.71/api/"
+    Const baseAddress As String = "https://api.softmanagementindia.in/api/"
 
     'Send company Must call at first everytime start sync(if new company)
     'Always call this function at first if new or old company, otherwise user will get un autherize response

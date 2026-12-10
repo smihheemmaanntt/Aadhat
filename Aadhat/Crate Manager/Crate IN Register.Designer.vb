@@ -50,6 +50,7 @@ Partial Class Crate_IN_Register
         Me.Label4 = New System.Windows.Forms.Label()
         Me.txtMarka = New System.Windows.Forms.TextBox()
         Me.CkHideOpBal = New System.Windows.Forms.CheckBox()
+        Me.CkSeparateEntries = New System.Windows.Forms.CheckBox()
         Me.txttoDate = New System.Windows.Forms.TextBox()
         Me.txtFromDate = New System.Windows.Forms.TextBox()
         CType(Me.dg1, System.ComponentModel.ISupportInitialize).BeginInit()
@@ -359,6 +360,16 @@ Partial Class Crate_IN_Register
         Me.CkHideOpBal.Text = "&Hide Opening Balance"
         Me.CkHideOpBal.UseVisualStyleBackColor = True
         '
+        'CkSeparateEntries
+        '
+        Me.CkSeparateEntries.AutoSize = True
+        Me.CkSeparateEntries.Location = New System.Drawing.Point(160, 88)
+        Me.CkSeparateEntries.Name = "CkSeparateEntries"
+        Me.CkSeparateEntries.Size = New System.Drawing.Size(126, 17)
+        Me.CkSeparateEntries.TabIndex = 91285
+        Me.CkSeparateEntries.Text = "Show Separate Entries"
+        Me.CkSeparateEntries.UseVisualStyleBackColor = True
+        '
         'txttoDate
         '
         Me.txttoDate.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle
@@ -396,6 +407,7 @@ Partial Class Crate_IN_Register
         Me.Controls.Add(Me.TxtGrandTotal)
         Me.Controls.Add(Me.Label5)
         Me.Controls.Add(Me.CkHideOpBal)
+        Me.Controls.Add(Me.CkSeparateEntries)
         Me.Controls.Add(Me.Label4)
         Me.Controls.Add(Me.txtMarka)
         Me.Controls.Add(Me.Label8)
@@ -439,6 +451,7 @@ Partial Class Crate_IN_Register
     Friend WithEvents Label4 As System.Windows.Forms.Label
     Friend WithEvents txtMarka As System.Windows.Forms.TextBox
     Friend WithEvents CkHideOpBal As System.Windows.Forms.CheckBox
+    Friend WithEvents CkSeparateEntries As System.Windows.Forms.CheckBox
     Friend WithEvents txttoDate As System.Windows.Forms.TextBox
     Friend WithEvents txtFromDate As System.Windows.Forms.TextBox
 End Class
